@@ -1,0 +1,14 @@
+{
+  "name": "best-channels-moz",
+  "version": "1.0.0",
+  "description": "Observatório, API MongoDB e base de dados auditada dos canais de comunicação mais consumidos em Moçambique",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "seed": "node --env-file=.env scripts/seed-mongodb.js",
+    "check-env": "node -e \"const { validateMongoEnv } = require('./config/mongodb'); const c = validateMongoEnv(); console.log('Env OK -> DB:', c.dbName, '| Cluster:', c.cluster, '| Coleções:', c.collections);\""
+  },
+  "dependencies": {
+    "mongodb": "^6.12.0"
+  }
+}

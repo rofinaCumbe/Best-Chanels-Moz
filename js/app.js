@@ -4,7 +4,8 @@
   let datasetRows = [];
   let catalogoRows = [];
   let charts = {};
-  let csChartMode = 'penetracao'; // 'penetracao' | 'atencao'
+  let csChartMode = 'penetracao';
+  let currentView = 'inicio';
 
   // Strict RFC-4180 CSV Parser
   function parseCSV(text) {
@@ -27,26 +28,24 @@
         } else {
           field += ch;
         }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(field);
+        field = '';
+      } else if (ch === '\r' && next === '\n') {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+        i++;
+      } else if (ch === '\n') {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
       } else {
-        if (ch === '"') {
-          inQuotes = true;
-        } else if (ch === ',') {
-          row.push(field);
-          field = '';
-        } else if (ch === '\r' && next === '\n') {
-          row.push(field);
-          rows.push(row);
-          row = [];
-          field = '';
-          i++;
-        } else if (ch === '\n') {
-          row.push(field);
-          rows.push(row);
-          row = [];
-          field = '';
-        } else {
-          field += ch;
-        }
+        field += ch;
       }
     }
     if (field.length > 0 || row.length > 0) {
@@ -70,12 +69,8 @@
   async function loadCSVText(path, fallback) {
     try {
       const res = await fetch(path, { cache: 'no-store' });
-      if (res.ok) {
-        return await res.text();
-      }
-    } catch (_) {
-      // Fallback for file:// protocol
-    }
+      if (res.ok) return await res.text();
+    } catch (_) {}
     return fallback || '';
   }
 
@@ -102,20 +97,90 @@
     const isDark = document.documentElement.classList.contains('dark');
     return {
       isDark,
-      text: isDark ? '#e2e8f0' : '#0f172a',
+      text: isDark ? '#f1f5f9' : '#0b1721',
       muted: isDark ? '#94a3b8' : '#475569',
-      grid: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)',
-      teal: isDark ? '#2dd4bf' : '#0f766e',
-      blue: isDark ? '#60a5fa' : '#2563eb',
-      purple: isDark ? '#a78bfa' : '#7c3aed',
-      amber: isDark ? '#fbbf24' : '#d97706',
+      grid: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(11, 23, 33, 0.08)',
+      brand: isDark ? '#2dd4bf' : '#0d7a6f',
+      blue: isDark ? '#60a5fa' : '#1d4ed8',
+      purple: isDark ? '#c4b5fd' : '#6d28d9',
+      gold: isDark ? '#fbbf24' : '#d97706',
       emerald: isDark ? '#34d399' : '#059669',
-      rose: isDark ? '#fb7185' : '#e11d48',
+      coral: isDark ? '#fb7185' : '#e11d48',
       slate: isDark ? '#94a3b8' : '#64748b'
     };
   }
 
-  // Render Top KPI Strip strictly from datasetRows
+  async function loadAllData() {
+    const txtDesktop = document.getElementById('dataSourceText');
+    const txtMobile = document.getElementById('dataSourceTextMobile');
+
+    if (window.location.protocol.startsWith('http')) {
+      try {
+        const [resM, resC] = await Promise.all([
+          fetch('./api/metricas', { cache: 'no-store' }),
+          fetch('./api/canais', { cache: 'no-store' })
+        ]);
+        if (resM.ok && resC.ok) {
+          const jsonM = await resM.json();
+          const jsonC = await resC.json();
+          if (Array.isArray(jsonM.data) && jsonM.data.length > 0) {
+            datasetRows = jsonM.data.map((r) => ({ ...r, valorNum: Number(r.valor) }));
+            catalogoRows = jsonC.data;
+            const label = `MongoDB Atlas (${jsonM.database})`;
+            if (txtDesktop) txtDesktop.textContent = label;
+            if (txtMobile) txtMobile.textContent = label;
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+
+    const [rawDataset, rawCatalogo] = await Promise.all([
+      loadCSVText('./dataset_meios_comunicacao_mocambique_limpo.csv', window.EMBEDDED_DATASET_CSV),
+      loadCSVText('./catalogo_canais_mocambique_classificacao.csv', window.EMBEDDED_CATALOGO_CSV)
+    ]);
+    datasetRows = parseCSV(rawDataset);
+    catalogoRows = parseCSV(rawCatalogo);
+    if (txtDesktop) txtDesktop.textContent = 'Base CSV Auditada';
+    if (txtMobile) txtMobile.textContent = 'Base CSV Auditada';
+  }
+
+  // Render Landing Page Live Pulse Showcase Card strictly from datasetRows
+  function renderHeroPulse() {
+    const findRow = (id) => datasetRows.find((r) => String(r.id_registo) === String(id));
+    const items = [
+      { row: findRow(1), sub: '13,5M adultos (15+) · CS Research 2026', color: 'var(--brand)' },
+      { row: findRow(2), sub: '13,1M adultos (15+) · CS Research 2026', color: 'var(--blue)' },
+      { row: findRow(3), sub: '12,3M adultos (15+) · Pacotes Sociais / Apps', color: 'var(--purple)' },
+      { row: findRow(23), sub: 'Posse nos agregados familiares · INE IOF 2022', color: 'var(--gold)' },
+      { row: findRow(18), sub: '1.º meio nacional de notícias · Afrobarometer', color: 'var(--emerald)' }
+    ];
+
+    const container = document.getElementById('heroPulseList');
+    if (!container) return;
+
+    container.innerHTML = items
+      .filter((it) => it.row)
+      .map(
+        (it) => `
+      <div class="pulse-row">
+        <div class="pulse-row-top">
+          <span>${it.row.canal_ou_meio.replace(' (Meio Agregado)', '')}</span>
+          <span class="font-mono" style="color: ${it.color}">${formatNumberPT(it.row.valorNum, '%')}</span>
+        </div>
+        <div class="pulse-row-meta">
+          <span>${it.sub}</span>
+          <span>${it.row.indicador}</span>
+        </div>
+        <div class="mini-progress">
+          <div class="mini-progress-fill" style="width: ${Math.min(it.row.valorNum, 100)}%; background: ${it.color}"></div>
+        </div>
+      </div>
+    `
+      )
+      .join('');
+  }
+
   function renderKPIs() {
     const findRow = (id) => datasetRows.find((r) => String(r.id_registo) === String(id));
     const rDig = findRow(1);
@@ -129,48 +194,58 @@
 
     const kpis = [
       {
-        label: 'Media Digitais (7 dias · 15+)',
+        label: 'Media Digitais (7d · 15+)',
+        icon: '#i-smartphone',
         value: rDig ? formatNumberPT(rDig.valorNum, '%') : '—',
         sub: rDigVol ? formatCompactPT(rDigVol.valorNum) + ' adultos' : '',
-        meta: 'CS Research 2026 · Universo 18,6M (15+)',
-        accent: 'var(--primary)'
+        meta: 'CS Research 2026 · Universo 18,6M',
+        accent: 'var(--brand)'
       },
       {
-        label: 'Televisão (7 dias · 15+)',
+        label: 'Televisão (7d · 15+)',
+        icon: '#i-tv',
         value: rTv ? formatNumberPT(rTv.valorNum, '%') : '—',
         sub: rTvVol ? formatCompactPT(rTvVol.valorNum) + ' adultos' : '',
-        meta: 'CS Research 2026 · Amostra n = 2.964',
+        meta: 'CS Research 2026 · Amostra 2.964',
         accent: 'var(--blue)'
       },
       {
-        label: 'Notícias Regulares via Rádio',
+        label: 'Notícias via Rádio',
+        icon: '#i-radio',
         value: rRadioNews ? formatNumberPT(rRadioNews.valorNum, '%') : '—',
-        sub: '1.º meio informativo',
-        meta: 'Afrobarometer Round 9 · Nacional (18+)',
+        sub: 'Líder nacional',
+        meta: 'Afrobarometer R9 · Urbano + Rural',
         accent: 'var(--emerald)'
       },
       {
-        label: 'Utilizadores de Internet',
+        label: 'Internet (Pop. Total)',
+        icon: '#i-globe',
         value: rInternet ? formatCompactPT(rInternet.valorNum) : '—',
-        sub: rInternetPct ? formatNumberPT(rInternetPct.valorNum, '%') + ' pop. total' : '',
-        meta: 'DataReportal 2026 · Pop. total 35,9M',
+        sub: rInternetPct ? formatNumberPT(rInternetPct.valorNum, '%') : '',
+        meta: 'DataReportal 2026 · 35,9M hab.',
         accent: 'var(--purple)'
       },
       {
         label: 'Lares com Telemóvel',
+        icon: '#i-home',
         value: rPhoneHome ? formatNumberPT(rPhoneHome.valorNum, '%') : '—',
-        sub: 'Agregados familiares',
-        meta: 'INE · Inquérito Orçamento Familiar (IOF 2022)',
-        accent: 'var(--accent)'
+        sub: 'Agregados',
+        meta: 'INE Moçambique · IOF 2022',
+        accent: 'var(--gold)'
       }
     ];
 
     const container = document.getElementById('kpiGrid');
+    if (!container) return;
+
     container.innerHTML = kpis
       .map(
         (k) => `
       <div class="kpi-card" style="--kpi-accent: ${k.accent}">
-        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-top">
+          <span class="kpi-label">${k.label}</span>
+          <svg class="icon icon-sm" style="color: ${k.accent}"><use href="${k.icon}"/></svg>
+        </div>
         <div class="kpi-value-row">
           <span class="kpi-value">${k.value}</span>
           <span class="kpi-sub">${k.sub}</span>
@@ -203,45 +278,46 @@
   }
 
   function renderDigitalFunnel() {
-    const rSim = datasetRows.find((r) => String(r.id_registo) === '28');
-    const rSimPct = datasetRows.find((r) => String(r.id_registo) === '29');
-    const rCsSocial = datasetRows.find((r) => String(r.id_registo) === '11');
-    const rCsSocialPct = datasetRows.find((r) => String(r.id_registo) === '3');
-    const rNet = datasetRows.find((r) => String(r.id_registo) === '30');
-    const rNetPct = datasetRows.find((r) => String(r.id_registo) === '31');
-    const rSocId = datasetRows.find((r) => String(r.id_registo) === '32');
+    const findRow = (id) => datasetRows.find((r) => String(r.id_registo) === String(id));
+    const rSim = findRow(28);
+    const rSimPct = findRow(29);
+    const rCsSocial = findRow(11);
+    const rCsSocialPct = findRow(3);
+    const rNet = findRow(30);
+    const rNetPct = findRow(31);
+    const rSocId = findRow(32);
 
     const el = document.getElementById('digitalFunnel');
     if (!el) return;
 
     const items = [
       {
-        title: 'Conexões Móveis Celulares Ativas (Cartões SIM)',
-        val: rSim ? `${formatCompactPT(rSim.valorNum)} (${formatNumberPT(rSimPct.valorNum, '%')} de 35,9M hab.)` : '',
+        title: 'Conexões Móveis Celulares Ativas (SIM)',
+        val: rSim ? `${formatCompactPT(rSim.valorNum)} (${formatNumberPT(rSimPct.valorNum, '%')} pop.)` : '',
         pctBar: rSimPct ? rSimPct.valorNum : 53.1,
-        color: 'var(--primary)',
-        caption: 'DataReportal 2026 / GSMA Intelligence · Inclui múltiplos SIM por pessoa e telemóveis básicos.'
+        color: 'var(--brand)',
+        caption: 'DataReportal 2026 / GSMA · Inclui múltiplos cartões SIM por pessoa.'
       },
       {
-        title: 'Utilizadores Semanais de Redes/Mensageria (Adultos 15+)',
-        val: rCsSocial ? `${formatCompactPT(rCsSocial.valorNum)} (${formatNumberPT(rCsSocialPct.valorNum, '%')} de 18,6M adultos 15+)` : '',
+        title: 'Redes & Mensageria em 7 Dias (Adultos 15+)',
+        val: rCsSocial ? `${formatCompactPT(rCsSocial.valorNum)} (${formatNumberPT(rCsSocialPct.valorNum, '%')} de 18,6M)` : '',
         pctBar: rCsSocialPct ? rCsSocialPct.valorNum : 66.0,
         color: 'var(--blue)',
-        caption: 'CS Research Media Compass 2026 · Captura o uso real de WhatsApp, Facebook e TikTok via pacotes sociais (zero-rating).'
+        caption: 'CS Research 2026 · Captura WhatsApp, Facebook e TikTok via pacotes sociais (zero-rating).'
       },
       {
-        title: 'Utilizadores Individuais de Internet Geral (Pop. Total)',
-        val: rNet ? `${formatCompactPT(rNet.valorNum)} (${formatNumberPT(rNetPct.valorNum, '%')} de 35,9M hab.)` : '',
+        title: 'Utilizadores Individuais de Internet (Pop. Total)',
+        val: rNet ? `${formatCompactPT(rNet.valorNum)} (${formatNumberPT(rNetPct.valorNum, '%')} de 35,9M)` : '',
         pctBar: rNetPct ? rNetPct.valorNum : 19.8,
         color: 'var(--purple)',
-        caption: 'DataReportal 2026 / ITU · Acesso aberto à Internet sobre toda a população (incluindo crianças 0–14 anos).'
+        caption: 'DataReportal 2026 / ITU · Acesso geral à Internet em todas as faixas etárias.'
       },
       {
         title: 'Identidades Auditáveis por Anúncios em Redes Sociais',
-        val: rSocId ? `${formatCompactPT(rSocId.valorNum)} (11,4% de 35,9M hab.)` : '',
+        val: rSocId ? `${formatCompactPT(rSocId.valorNum)} (11,4% de 35,9M)` : '',
         pctBar: 11.4,
-        color: 'var(--accent)',
-        caption: 'DataReportal 2026 / Kepios · Contas alcançáveis em plataformas de anúncios (exclui uso exclusivo de WhatsApp).'
+        color: 'var(--gold)',
+        caption: 'DataReportal 2026 / Kepios · Contas ativas em ferramentas publicitárias.'
       }
     ];
 
@@ -251,7 +327,7 @@
       <div class="funnel-item">
         <div class="funnel-top">
           <span>${it.title}</span>
-          <span style="color: ${it.color}">${it.val}</span>
+          <span class="font-mono" style="color: ${it.color}">${it.val}</span>
         </div>
         <div class="funnel-bar-bg">
           <div class="funnel-bar-fill" style="width: ${Math.min(it.pctBar, 100)}%; background: ${it.color}"></div>
@@ -264,8 +340,8 @@
   }
 
   function destroyCharts() {
-    Object.values(charts).forEach((c) => {
-      if (c) c.destroy();
+    Object.values(charts).forEach((ch) => {
+      if (ch) ch.destroy();
     });
     charts = {};
   }
@@ -276,10 +352,9 @@
     Chart.defaults.color = c.muted;
     Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
-    // 1. CS Research: Penetração Semanal vs Atenção Publicitária
     renderCsMainChart(c);
 
-    // 2. CS Research: Volume Semanal em Pessoas (15+)
+    // CS Volume
     const csVolRows = datasetRows
       .filter((r) => r.fonte.startsWith('CS Research') && r.dimensao_analise === 'Volume de Audiência (Pessoas)')
       .sort((a, b) => b.valorNum - a.valorNum);
@@ -294,9 +369,9 @@
             {
               label: 'Pessoas alcançadas (7 dias · 15+)',
               data: csVolRows.map((r) => r.valorNum),
-              backgroundColor: [c.teal, c.blue, c.purple, c.emerald],
+              backgroundColor: [c.brand, c.blue, c.purple, c.emerald],
               borderRadius: 7,
-              maxBarThickness: 44
+              maxBarThickness: 42
             }
           ]
         },
@@ -312,19 +387,17 @@
             }
           },
           scales: {
-            x: { grid: { display: false }, ticks: { color: c.text } },
+            x: { grid: { display: false }, ticks: { color: c.text, font: { weight: '600' } } },
             y: {
               grid: { color: c.grid },
-              ticks: {
-                callback: (v) => (v / 1e6).toLocaleString('pt-PT') + 'M'
-              }
+              ticks: { callback: (v) => (v / 1e6).toLocaleString('pt-PT') + 'M' }
             }
           }
         }
       });
     }
 
-    // 3. Afrobarometer Round 9: Consumo Regular de Notícias
+    // Afrobarometer
     const afroRows = datasetRows
       .filter((r) => r.fonte.startsWith('Afrobarometer'))
       .sort((a, b) => b.valorNum - a.valorNum);
@@ -337,11 +410,10 @@
           labels: afroRows.map((r) => r.canal_ou_meio.replace(' (Meio Agregado)', '')),
           datasets: [
             {
-              label: 'Consumo regular de notícias (%)',
               data: afroRows.map((r) => r.valorNum),
-              backgroundColor: [c.emerald, c.blue, c.purple, c.teal, c.amber],
+              backgroundColor: [c.emerald, c.blue, c.purple, c.brand, c.gold],
               borderRadius: 6,
-              maxBarThickness: 32
+              maxBarThickness: 30
             }
           ]
         },
@@ -353,7 +425,7 @@
             legend: { display: false },
             tooltip: {
               callbacks: {
-                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-PT')}% dos inquiridos adultos (todos os dias ou algumas vezes/semana)`
+                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-PT')}% dos adultos inquiridos`
               }
             }
           },
@@ -365,7 +437,7 @@
       });
     }
 
-    // 4. INE IOF 2022: Posse Domiciliar de TIC
+    // INE IOF 2022
     const ineRows = datasetRows
       .filter((r) => r.fonte.startsWith('INE'))
       .sort((a, b) => b.valorNum - a.valorNum);
@@ -378,11 +450,10 @@
           labels: ineRows.map((r) => r.canal_ou_meio.replace(' no Agregado Familiar', '').replace(' no Agregado', '')),
           datasets: [
             {
-              label: 'Agregados familiares com posse (%)',
               data: ineRows.map((r) => r.valorNum),
-              backgroundColor: [c.amber, c.blue, c.slate, c.emerald, c.teal],
+              backgroundColor: [c.gold, c.blue, c.slate, c.emerald, c.brand],
               borderRadius: 6,
-              maxBarThickness: 32
+              maxBarThickness: 30
             }
           ]
         },
@@ -394,7 +465,7 @@
             legend: { display: false },
             tooltip: {
               callbacks: {
-                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-PT')}% dos agregados familiares (IOF 2022)`
+                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-PT')}% dos agregados familiares`
               }
             }
           },
@@ -406,13 +477,9 @@
       });
     }
 
-    // 5. DataReportal 2026: Plataformas Específicas
+    // DataReportal Platforms
     const platRows = datasetRows
-      .filter(
-        (r) =>
-          r.fonte.startsWith('DataReportal') &&
-          r.nivel_agregacao === 'Plataforma Específica'
-      )
+      .filter((r) => r.fonte.startsWith('DataReportal') && r.nivel_agregacao === 'Plataforma Específica')
       .sort((a, b) => b.valorNum - a.valorNum);
 
     const ctxPlat = document.getElementById('chartDigitalPlatforms');
@@ -429,11 +496,10 @@
           ),
           datasets: [
             {
-              label: 'Contas / Membros reportados',
               data: platRows.map((r) => r.valorNum),
-              backgroundColor: [c.blue, c.rose, c.teal, c.purple, c.emerald, c.slate],
+              backgroundColor: [c.blue, c.coral, c.brand, c.purple, c.emerald, c.slate],
               borderRadius: 6,
-              maxBarThickness: 34
+              maxBarThickness: 32
             }
           ]
         },
@@ -465,7 +531,7 @@
       });
     }
 
-    // 6. StatCounter 2026: Quota de Tráfego Web Social & Vídeo
+    // StatCounter Web Traffic
     const scRows = datasetRows
       .filter((r) => r.fonte.startsWith('StatCounter'))
       .sort((a, b) => b.valorNum - a.valorNum);
@@ -478,11 +544,10 @@
           labels: scRows.map((r) => r.canal_ou_meio),
           datasets: [
             {
-              label: 'Quota de tráfego web social (%)',
               data: scRows.map((r) => r.valorNum),
-              backgroundColor: [c.blue, c.rose, c.amber],
+              backgroundColor: [c.blue, c.coral, c.gold],
               borderRadius: 7,
-              maxBarThickness: 48
+              maxBarThickness: 46
             }
           ]
         },
@@ -493,7 +558,7 @@
             legend: { display: false },
             tooltip: {
               callbacks: {
-                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-PT')}% das referências web sociais em Moçambique`
+                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-PT')}% do tráfego web social`
               }
             }
           },
@@ -505,7 +570,7 @@
       });
     }
 
-    // 7. TV Share: Kantar-GeoPoll + Ipsos
+    // TV Share
     const geoRows = datasetRows
       .filter((r) => r.fonte.startsWith('Kantar-GeoPoll'))
       .sort((a, b) => b.valorNum - a.valorNum);
@@ -518,11 +583,10 @@
           labels: geoRows.map((r) => r.canal_ou_meio),
           datasets: [
             {
-              label: 'Share médio nacional auditado (%) · Kantar-GeoPoll',
               data: geoRows.map((r) => r.valorNum),
-              backgroundColor: [c.blue, c.teal, c.emerald],
+              backgroundColor: [c.blue, c.brand, c.emerald],
               borderRadius: 7,
-              maxBarThickness: 52
+              maxBarThickness: 50
             }
           ]
         },
@@ -566,13 +630,12 @@
         labels: rows.map((r) => r.canal_ou_meio.replace(' (Meio Agregado)', '')),
         datasets: [
           {
-            label: isPen ? 'Penetração Semanal 7 dias (%)' : 'Taxa de Atenção à Publicidade (%)',
             data: rows.map((r) => r.valorNum),
             backgroundColor: isPen
-              ? [c.teal, c.blue, c.purple, c.emerald, c.amber, c.slate]
-              : [c.amber, c.rose, c.purple, c.emerald, c.blue],
+              ? [c.brand, c.blue, c.purple, c.emerald, c.gold, c.slate]
+              : [c.gold, c.coral, c.purple, c.emerald, c.blue],
             borderRadius: 6,
-            maxBarThickness: 32
+            maxBarThickness: 30
           }
         ]
       },
@@ -599,7 +662,13 @@
     });
   }
 
-  // Render Catalog Cards
+  function getCategoryIcon(mc) {
+    if (mc === 'Rádio') return '#i-radio';
+    if (mc === 'Televisão') return '#i-tv';
+    if (mc === 'Digital e Internet') return '#i-smartphone';
+    return '#i-newspaper';
+  }
+
   function renderCatalog() {
     const q = (document.getElementById('catSearch')?.value || '').toLowerCase().trim();
     const cat = document.getElementById('catMacro')?.value || 'ALL';
@@ -637,7 +706,10 @@
             <h4 class="channel-name">${r.canal_ou_plataforma}</h4>
             <div class="channel-group">${r.grupo_operador} &middot; ${r.tipo_propriedade}</div>
           </div>
-          <span class="badge ${badgeClass(r.macro_categoria)}">${r.macro_categoria}</span>
+          <span class="badge ${badgeClass(r.macro_categoria)}">
+            <svg class="icon icon-sm"><use href="${getCategoryIcon(r.macro_categoria)}"/></svg>
+            <span>${r.macro_categoria}</span>
+          </span>
         </div>
         <div class="channel-metric-box">
           <strong>Evidência (${r.tem_metrica_publica_direta}):</strong> ${r.metrica_oficial_verificada}
@@ -653,7 +725,6 @@
       .join('');
   }
 
-  // Render Dataset Explorer Table
   function getFilteredDataset() {
     const q = (document.getElementById('dsSearch')?.value || '').toLowerCase().trim();
     const fonte = document.getElementById('dsFonte')?.value || 'ALL';
@@ -675,7 +746,7 @@
   function renderDatasetTable() {
     const rows = getFilteredDataset();
     const countEl = document.getElementById('dsCount');
-    if (countEl) countEl.textContent = `${rows.length} de ${datasetRows.length} registos verificados`;
+    if (countEl) countEl.textContent = `${rows.length} de ${datasetRows.length} registos`;
 
     const tbody = document.getElementById('datasetTbody');
     if (!tbody) return;
@@ -691,22 +762,22 @@
         </td>
         <td>
           <div>${r.indicador}</div>
-          <div style="font-size: 0.71rem; color: var(--primary); font-weight: 600;">${r.dimensao_analise}</div>
+          <div style="font-size: 0.71rem; color: var(--brand); font-weight: 600;">${r.dimensao_analise}</div>
         </td>
         <td class="num-cell">${formatNumberPT(r.valorNum, r.unidade)} <span style="font-weight: 400; color: var(--text-muted);">${r.unidade === '%' ? '' : r.unidade}</span></td>
         <td>
           <div style="font-weight: 600;">${r.fonte}</div>
           <div style="font-size: 0.72rem; color: var(--text-muted);">Dados: ${r.ano_dados} (Relatório ${r.ano_relatorio})</div>
         </td>
-        <td style="max-width: 240px; font-size: 0.75rem; color: var(--text-muted);">${r.populacao_referencia}</td>
-        <td style="max-width: 280px; font-size: 0.75rem; color: var(--text-muted);">${r.nota_metodologica}</td>
+        <td style="max-width: 230px; font-size: 0.75rem; color: var(--text-muted);">${r.populacao_referencia}</td>
+        <td style="max-width: 270px; font-size: 0.75rem; color: var(--text-muted);">${r.nota_metodologica}</td>
       </tr>
     `
       )
       .join('');
   }
 
-  function populateDatasetFilters() {
+  function populateFilters() {
     const unique = (arr) => [...new Set(arr)];
     const fillSelect = (id, values, allLabel) => {
       const el = document.getElementById(id);
@@ -719,9 +790,54 @@
     fillSelect('dsFonte', unique(datasetRows.map((r) => r.fonte)), 'Todas as Fontes (6)');
     fillSelect('dsDimensao', unique(datasetRows.map((r) => r.dimensao_analise)), 'Todas as Dimensões (7)');
     fillSelect('dsMacro', unique(datasetRows.map((r) => r.macro_categoria)), 'Todas as Categorias');
-
     fillSelect('catMacro', unique(catalogoRows.map((r) => r.macro_categoria)), 'Todos os Meios');
     fillSelect('catTier', unique(catalogoRows.map((r) => r.nivel_alcance_realista)).sort(), 'Todos os Níveis de Alcance');
+  }
+
+  function switchView(viewName, pushHash = true) {
+    const valid = ['inicio', 'dashboard', 'catalogo', 'dados'];
+    const target = valid.includes(viewName) ? viewName : 'inicio';
+    currentView = target;
+
+    document.querySelectorAll('.view-section').forEach((sec) => sec.classList.remove('active'));
+    document.getElementById(`view-${target}`)?.classList.add('active');
+
+    document.querySelectorAll('[data-nav]').forEach((btn) => {
+      if (btn.classList.contains('nav-item')) {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === target);
+      }
+    });
+
+    // Close mobile menu if open
+    closeMobileDrawer();
+
+    if (target === 'dashboard') {
+      requestAnimationFrame(() => renderAllCharts());
+    }
+
+    if (pushHash) {
+      history.replaceState(null, '', `#${target}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closeMobileDrawer() {
+    const drawer = document.getElementById('mobileDrawer');
+    const btn = document.getElementById('mobileMenuBtn');
+    const useEl = document.querySelector('#mobileMenuIcon use');
+    if (drawer && drawer.classList.contains('open')) {
+      drawer.classList.remove('open');
+      btn?.setAttribute('aria-expanded', 'false');
+      if (useEl) useEl.setAttribute('href', '#i-menu');
+    }
+  }
+
+  function updateThemeIcon() {
+    const isDark = document.documentElement.classList.contains('dark');
+    const useEl = document.querySelector('#themeIcon use');
+    if (useEl) {
+      useEl.setAttribute('href', isDark ? '#i-sun' : '#i-moon');
+    }
   }
 
   function downloadBlobCSV(filename, rows) {
@@ -751,14 +867,34 @@
   }
 
   function bindEvents() {
-    // Tabs
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
+    // View navigation
+    document.querySelectorAll('[data-nav]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchView(el.getAttribute('data-nav'));
+      });
+    });
+
+    // Pillar cards jump to pre-filtered catalog
+    document.querySelectorAll('[data-jump-cat]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const cat = card.getAttribute('data-jump-cat');
+        const sel = document.getElementById('catMacro');
+        if (sel) sel.value = cat;
+        renderCatalog();
+        switchView('catalogo');
+      });
+    });
+
+    // Dashboard sub-tabs
+    document.querySelectorAll('[data-dash-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-tab');
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        const target = btn.getAttribute('data-dash-tab');
+        document.querySelectorAll('[data-dash-tab]').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.dash-panel').forEach((p) => p.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById(target)?.classList.add('active');
+        requestAnimationFrame(() => renderAllCharts());
       });
     });
 
@@ -772,13 +908,24 @@
       });
     });
 
+    // Mobile Drawer Toggle
+    document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+      const drawer = document.getElementById('mobileDrawer');
+      const btn = document.getElementById('mobileMenuBtn');
+      const useEl = document.querySelector('#mobileMenuIcon use');
+      if (!drawer) return;
+      const isOpen = drawer.classList.toggle('open');
+      btn?.setAttribute('aria-expanded', String(isOpen));
+      if (useEl) useEl.setAttribute('href', isOpen ? '#i-close' : '#i-menu');
+    });
+
     // Theme Toggle
     document.getElementById('themeToggle')?.addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       const isDark = document.documentElement.classList.contains('dark');
       localStorage.setItem('mozMediaTheme', isDark ? 'dark' : 'light');
-      document.getElementById('themeLabel').textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
-      renderAllCharts();
+      updateThemeIcon();
+      if (currentView === 'dashboard') renderAllCharts();
     });
 
     // Filters
@@ -789,9 +936,11 @@
       document.getElementById(id)?.addEventListener('input', renderDatasetTable);
     });
 
-    // CSV Downloads
-    document.getElementById('btnDownloadDataset')?.addEventListener('click', () => {
-      downloadBlobCSV('dataset_meios_comunicacao_mocambique_limpo.csv', datasetRows);
+    // Downloads
+    ['btnDownloadTop', 'btnDownloadMobile'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('click', () => {
+        downloadBlobCSV('dataset_meios_comunicacao_mocambique_limpo.csv', datasetRows);
+      });
     });
     document.getElementById('btnDownloadFiltered')?.addEventListener('click', () => {
       downloadBlobCSV('mocambique_media_filtrado.csv', getFilteredDataset());
@@ -799,32 +948,35 @@
     document.getElementById('btnDownloadCatalog')?.addEventListener('click', () => {
       downloadBlobCSV('catalogo_canais_mocambique_classificacao.csv', catalogoRows);
     });
+
+    window.addEventListener('hashchange', () => {
+      const hash = window.location.hash.replace('#', '');
+      if (hash) switchView(hash, false);
+    });
   }
 
   async function init() {
     const savedTheme = localStorage.getItem('mozMediaTheme');
     if (savedTheme === 'dark') {
       document.documentElement.classList.add('dark');
-      const lbl = document.getElementById('themeLabel');
-      if (lbl) lbl.textContent = 'Modo Claro';
     }
+    updateThemeIcon();
 
-    const [rawDataset, rawCatalogo] = await Promise.all([
-      loadCSVText('./dataset_meios_comunicacao_mocambique_limpo.csv', window.EMBEDDED_DATASET_CSV),
-      loadCSVText('./catalogo_canais_mocambique_classificacao.csv', window.EMBEDDED_CATALOGO_CSV)
-    ]);
+    await loadAllData();
 
-    datasetRows = parseCSV(rawDataset);
-    catalogoRows = parseCSV(rawCatalogo);
-
-    populateDatasetFilters();
+    populateFilters();
+    renderHeroPulse();
     renderKPIs();
     renderBehavioralSegments();
     renderDigitalFunnel();
-    renderAllCharts();
     renderCatalog();
     renderDatasetTable();
     bindEvents();
+
+    const initialHash = window.location.hash.replace('#', '');
+    if (['inicio', 'dashboard', 'catalogo', 'dados'].includes(initialHash)) {
+      switchView(initialHash, false);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
