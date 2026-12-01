@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { MongoClient } = require('mongodb');
 const { validateMongoEnv } = require('./config/mongodb');
+const { askSystemAssistant, getLLMConfig } = require('./config/ai-assistant');
 
 const cfg = validateMongoEnv();
 const ROOT_DIR = __dirname;
@@ -21,6 +22,7 @@ const MIME_TYPES = {
 
 let client = null;
 let db = null;
+let cachedContext = null;
 
 async function getDb() {
   if (db) return db;
@@ -31,6 +33,38 @@ async function getDb() {
   await client.connect();
   db = client.db(cfg.dbName);
   return db;
+}
+
+async function getSystemDataContext() {
+  if (cachedContext) return cachedContext;
+  const database = await getDb();
+  const [metricasDocs, canaisDocs] = await Promise.all([
+    database.collection(cfg.collections.metricas).find({}, { projection: { _id: 0 } }).sort({ id_registo: 1 }).toArray(),
+    database.collection(cfg.collections.canais).find({}, { projection: { _id: 0 } }).sort({ ordem_relevancia_setorial: 1 }).toArray()
+  ]);
+  cachedContext = { metricasDocs, canaisDocs };
+  return cachedContext;
+}
+
+function readBodyJSON(req, maxBytes = 32768) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+      if (body.length > maxBytes) {
+        req.destroy();
+        reject(new Error('Payload demasiado grande.'));
+      }
+    });
+    req.on('end', () => {
+      try {
+        resolve(body ? JSON.parse(body) : {});
+      } catch (_) {
+        reject(new Error('JSON inválido.'));
+      }
+    });
+    req.on('error', reject);
+  });
 }
 
 function sendJSON(res, statusCode, payload) {
@@ -46,13 +80,14 @@ const server = http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = reqUrl.pathname;
 
-    // Rotas da API MongoDB Atlas
-    if (pathname === '/api/health') {
+    // Estado da conexão MongoDB + Modelo IA
+    if (pathname === '/api/health' && req.method === 'GET') {
       const database = await getDb();
       const [metricasCount, canaisCount] = await Promise.all([
         database.collection(cfg.collections.metricas).countDocuments(),
         database.collection(cfg.collections.canais).countDocuments()
       ]);
+      const llm = getLLMConfig();
       return sendJSON(res, 200, {
         status: 'connected',
         database: cfg.dbName,
@@ -60,35 +95,43 @@ const server = http.createServer(async (req, res) => {
         collections: {
           [cfg.collections.metricas]: metricasCount,
           [cfg.collections.canais]: canaisCount
+        },
+        ai: {
+          model: llm.model,
+          provider: llm.provider,
+          apiKeyConfigured: Boolean(llm.apiKey),
+          scope: 'system-only'
         }
       });
     }
 
-    if (pathname === '/api/metricas') {
-      const database = await getDb();
-      const docs = await database
-        .collection(cfg.collections.metricas)
-        .find({}, { projection: { _id: 0 } })
-        .sort({ id_registo: 1 })
-        .toArray();
-      return sendJSON(res, 200, { source: 'mongodb', database: cfg.dbName, data: docs });
+    // Endpoint do Assistente IA (gpt-oss-20b restrito ao sistema)
+    if (pathname === '/api/chat' && req.method === 'POST') {
+      const body = await readBodyJSON(req);
+      const { metricasDocs, canaisDocs } = await getSystemDataContext();
+      const result = await askSystemAssistant({
+        message: body.message,
+        history: body.history,
+        metricasDocs,
+        canaisDocs
+      });
+      return sendJSON(res, 200, result);
     }
 
-    if (pathname === '/api/canais') {
-      const database = await getDb();
-      const docs = await database
-        .collection(cfg.collections.canais)
-        .find({}, { projection: { _id: 0 } })
-        .sort({ ordem_relevancia_setorial: 1 })
-        .toArray();
-      return sendJSON(res, 200, { source: 'mongodb', database: cfg.dbName, data: docs });
+    if (pathname === '/api/metricas' && req.method === 'GET') {
+      const { metricasDocs } = await getSystemDataContext();
+      return sendJSON(res, 200, { source: 'mongodb', database: cfg.dbName, data: metricasDocs });
+    }
+
+    if (pathname === '/api/canais' && req.method === 'GET') {
+      const { canaisDocs } = await getSystemDataContext();
+      return sendJSON(res, 200, { source: 'mongodb', database: cfg.dbName, data: canaisDocs });
     }
 
     // Servidor de ficheiros estáticos da Dashboard
     const safeRelPath = pathname === '/' ? '/index.html' : pathname;
     const resolvedPath = path.resolve(ROOT_DIR, '.' + decodeURIComponent(safeRelPath));
 
-    // Bloqueia travessia de pastas e acesso a ficheiros sensíveis (.env, .git)
     const baseName = path.basename(resolvedPath);
     if (!resolvedPath.startsWith(ROOT_DIR) || baseName.startsWith('.env') || resolvedPath.includes(path.sep + '.git')) {
       res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -110,7 +153,8 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(cfg.port, () => {
-  console.log(`Dashboard & API MongoDB ativa em: http://localhost:${cfg.port}`);
+  const llm = getLLMConfig();
+  console.log(`Dashboard, API MongoDB & Assistente (${llm.model}) em: http://localhost:${cfg.port}`);
 });
 
 process.on('SIGINT', async () => {

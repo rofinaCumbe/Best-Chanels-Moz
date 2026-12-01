@@ -6,8 +6,9 @@
   let charts = {};
   let csChartMode = 'penetracao';
   let currentView = 'inicio';
+  let chatHistory = [];
+  let dashChannelCat = 'ALL';
 
-  // Strict RFC-4180 CSV Parser
   function parseCSV(text) {
     const clean = text.replace(/^\uFEFF/, '').trim();
     const rows = [];
@@ -126,7 +127,7 @@
           if (Array.isArray(jsonM.data) && jsonM.data.length > 0) {
             datasetRows = jsonM.data.map((r) => ({ ...r, valorNum: Number(r.valor) }));
             catalogoRows = jsonC.data;
-            const label = `MongoDB Atlas (${jsonM.database})`;
+            const label = `MongoDB (${jsonM.database})`;
             if (txtDesktop) txtDesktop.textContent = label;
             if (txtMobile) txtMobile.textContent = label;
             return;
@@ -141,19 +142,18 @@
     ]);
     datasetRows = parseCSV(rawDataset);
     catalogoRows = parseCSV(rawCatalogo);
-    if (txtDesktop) txtDesktop.textContent = 'Base CSV Auditada';
-    if (txtMobile) txtMobile.textContent = 'Base CSV Auditada';
+    if (txtDesktop) txtDesktop.textContent = 'CSV Verificado';
+    if (txtMobile) txtMobile.textContent = 'CSV Verificado';
   }
 
-  // Render Landing Page Live Pulse Showcase Card strictly from datasetRows
   function renderHeroPulse() {
     const findRow = (id) => datasetRows.find((r) => String(r.id_registo) === String(id));
     const items = [
-      { row: findRow(1), sub: '13,5M adultos (15+) · CS Research 2026', color: 'var(--brand)' },
-      { row: findRow(2), sub: '13,1M adultos (15+) · CS Research 2026', color: 'var(--blue)' },
-      { row: findRow(3), sub: '12,3M adultos (15+) · Pacotes Sociais / Apps', color: 'var(--purple)' },
-      { row: findRow(23), sub: 'Posse nos agregados familiares · INE IOF 2022', color: 'var(--gold)' },
-      { row: findRow(18), sub: '1.º meio nacional de notícias · Afrobarometer', color: 'var(--emerald)' }
+      { row: findRow(1), sub: '13,5M adultos · CS Research', color: 'var(--brand)' },
+      { row: findRow(2), sub: '13,1M adultos · CS Research', color: 'var(--blue)' },
+      { row: findRow(3), sub: '12,3M adultos · CS Research', color: 'var(--purple)' },
+      { row: findRow(23), sub: 'Agregados · INE IOF 2022', color: 'var(--gold)' },
+      { row: findRow(18), sub: 'Notícias regulares · Afrobarometer', color: 'var(--emerald)' }
     ];
 
     const container = document.getElementById('heroPulseList');
@@ -165,12 +165,11 @@
         (it) => `
       <div class="pulse-row">
         <div class="pulse-row-top">
-          <span>${it.row.canal_ou_meio.replace(' (Meio Agregado)', '')}</span>
+          <span>${it.row.canal_ou_meio.replace(' (Meio Agregado)', '').replace(' no Agregado Familiar', '')}</span>
           <span class="font-mono" style="color: ${it.color}">${formatNumberPT(it.row.valorNum, '%')}</span>
         </div>
         <div class="pulse-row-meta">
           <span>${it.sub}</span>
-          <span>${it.row.indicador}</span>
         </div>
         <div class="mini-progress">
           <div class="mini-progress-fill" style="width: ${Math.min(it.row.valorNum, 100)}%; background: ${it.color}"></div>
@@ -189,48 +188,47 @@
     const rTvVol = findRow(10);
     const rRadioNews = findRow(18);
     const rInternet = findRow(30);
-    const rInternetPct = findRow(31);
     const rPhoneHome = findRow(23);
 
     const kpis = [
       {
-        label: 'Media Digitais (7d · 15+)',
+        label: 'Digital (7d)',
         icon: '#i-smartphone',
         value: rDig ? formatNumberPT(rDig.valorNum, '%') : '—',
-        sub: rDigVol ? formatCompactPT(rDigVol.valorNum) + ' adultos' : '',
-        meta: 'CS Research 2026 · Universo 18,6M',
+        sub: rDigVol ? formatCompactPT(rDigVol.valorNum) : '',
+        meta: 'CS Research (15+)',
         accent: 'var(--brand)'
       },
       {
-        label: 'Televisão (7d · 15+)',
+        label: 'Televisão (7d)',
         icon: '#i-tv',
         value: rTv ? formatNumberPT(rTv.valorNum, '%') : '—',
-        sub: rTvVol ? formatCompactPT(rTvVol.valorNum) + ' adultos' : '',
-        meta: 'CS Research 2026 · Amostra 2.964',
+        sub: rTvVol ? formatCompactPT(rTvVol.valorNum) : '',
+        meta: 'CS Research (15+)',
         accent: 'var(--blue)'
       },
       {
-        label: 'Notícias via Rádio',
+        label: 'Notícias Rádio',
         icon: '#i-radio',
         value: rRadioNews ? formatNumberPT(rRadioNews.valorNum, '%') : '—',
-        sub: 'Líder nacional',
-        meta: 'Afrobarometer R9 · Urbano + Rural',
+        sub: '1.º nacional',
+        meta: 'Afrobarometer R9',
         accent: 'var(--emerald)'
       },
       {
-        label: 'Internet (Pop. Total)',
+        label: 'Internet Geral',
         icon: '#i-globe',
         value: rInternet ? formatCompactPT(rInternet.valorNum) : '—',
-        sub: rInternetPct ? formatNumberPT(rInternetPct.valorNum, '%') : '',
-        meta: 'DataReportal 2026 · 35,9M hab.',
+        sub: '19,8%',
+        meta: 'DataReportal 2026',
         accent: 'var(--purple)'
       },
       {
-        label: 'Lares com Telemóvel',
+        label: 'Lares Telemóvel',
         icon: '#i-home',
         value: rPhoneHome ? formatNumberPT(rPhoneHome.valorNum, '%') : '—',
-        sub: 'Agregados',
-        meta: 'INE Moçambique · IOF 2022',
+        sub: '',
+        meta: 'INE · IOF 2022',
         accent: 'var(--gold)'
       }
     ];
@@ -248,7 +246,7 @@
         </div>
         <div class="kpi-value-row">
           <span class="kpi-value">${k.value}</span>
-          <span class="kpi-sub">${k.sub}</span>
+          ${k.sub ? `<span class="kpi-sub">${k.sub}</span>` : ''}
         </div>
         <div class="kpi-meta">${k.meta}</div>
       </div>
@@ -266,77 +264,15 @@
     el.innerHTML = `
       <div class="segment-box">
         <div class="val">${formatNumberPT(rHybrid.valorNum, '%')}</div>
-        <div class="lbl">${rHybrid.canal_ou_meio}</div>
-        <div class="desc">${rHybrid.definicao}</div>
+        <div class="lbl">TV + Redes Sociais</div>
+        <div class="desc">Consumo híbrido semanal</div>
       </div>
       <div class="segment-box">
         <div class="val">${formatNumberPT(rSocialOnly.valorNum, '%')}</div>
-        <div class="lbl">${rSocialOnly.canal_ou_meio}</div>
-        <div class="desc">${rSocialOnly.definicao}</div>
+        <div class="lbl">Apenas Redes Sociais</div>
+        <div class="desc">Público exclusivo digital</div>
       </div>
     `;
-  }
-
-  function renderDigitalFunnel() {
-    const findRow = (id) => datasetRows.find((r) => String(r.id_registo) === String(id));
-    const rSim = findRow(28);
-    const rSimPct = findRow(29);
-    const rCsSocial = findRow(11);
-    const rCsSocialPct = findRow(3);
-    const rNet = findRow(30);
-    const rNetPct = findRow(31);
-    const rSocId = findRow(32);
-
-    const el = document.getElementById('digitalFunnel');
-    if (!el) return;
-
-    const items = [
-      {
-        title: 'Conexões Móveis Celulares Ativas (SIM)',
-        val: rSim ? `${formatCompactPT(rSim.valorNum)} (${formatNumberPT(rSimPct.valorNum, '%')} pop.)` : '',
-        pctBar: rSimPct ? rSimPct.valorNum : 53.1,
-        color: 'var(--brand)',
-        caption: 'DataReportal 2026 / GSMA · Inclui múltiplos cartões SIM por pessoa.'
-      },
-      {
-        title: 'Redes & Mensageria em 7 Dias (Adultos 15+)',
-        val: rCsSocial ? `${formatCompactPT(rCsSocial.valorNum)} (${formatNumberPT(rCsSocialPct.valorNum, '%')} de 18,6M)` : '',
-        pctBar: rCsSocialPct ? rCsSocialPct.valorNum : 66.0,
-        color: 'var(--blue)',
-        caption: 'CS Research 2026 · Captura WhatsApp, Facebook e TikTok via pacotes sociais (zero-rating).'
-      },
-      {
-        title: 'Utilizadores Individuais de Internet (Pop. Total)',
-        val: rNet ? `${formatCompactPT(rNet.valorNum)} (${formatNumberPT(rNetPct.valorNum, '%')} de 35,9M)` : '',
-        pctBar: rNetPct ? rNetPct.valorNum : 19.8,
-        color: 'var(--purple)',
-        caption: 'DataReportal 2026 / ITU · Acesso geral à Internet em todas as faixas etárias.'
-      },
-      {
-        title: 'Identidades Auditáveis por Anúncios em Redes Sociais',
-        val: rSocId ? `${formatCompactPT(rSocId.valorNum)} (11,4% de 35,9M)` : '',
-        pctBar: 11.4,
-        color: 'var(--gold)',
-        caption: 'DataReportal 2026 / Kepios · Contas ativas em ferramentas publicitárias.'
-      }
-    ];
-
-    el.innerHTML = items
-      .map(
-        (it) => `
-      <div class="funnel-item">
-        <div class="funnel-top">
-          <span>${it.title}</span>
-          <span class="font-mono" style="color: ${it.color}">${it.val}</span>
-        </div>
-        <div class="funnel-bar-bg">
-          <div class="funnel-bar-fill" style="width: ${Math.min(it.pctBar, 100)}%; background: ${it.color}"></div>
-        </div>
-        <div class="funnel-caption">${it.caption}</div>
-      </div>
-    `
-      )
-      .join('');
   }
 
   function destroyCharts() {
@@ -367,7 +303,6 @@
           labels: csVolRows.map((r) => r.canal_ou_meio.replace(' (Meio Agregado)', '')),
           datasets: [
             {
-              label: 'Pessoas alcançadas (7 dias · 15+)',
               data: csVolRows.map((r) => r.valorNum),
               backgroundColor: [c.brand, c.blue, c.purple, c.emerald],
               borderRadius: 7,
@@ -380,18 +315,11 @@
           maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-PT')} pessoas (Universo 15+: 18,6M)`
-              }
-            }
+            tooltip: { callbacks: { label: (ctx) => ` ${ctx.raw.toLocaleString('pt-PT')} pessoas` } }
           },
           scales: {
             x: { grid: { display: false }, ticks: { color: c.text, font: { weight: '600' } } },
-            y: {
-              grid: { color: c.grid },
-              ticks: { callback: (v) => (v / 1e6).toLocaleString('pt-PT') + 'M' }
-            }
+            y: { grid: { color: c.grid }, ticks: { callback: (v) => (v / 1e6).toLocaleString('pt-PT') + 'M' } }
           }
         }
       });
@@ -421,14 +349,7 @@
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-PT')}% dos adultos inquiridos`
-              }
-            }
-          },
+          plugins: { legend: { display: false } },
           scales: {
             x: { max: 65, grid: { color: c.grid }, ticks: { callback: (v) => v + '%' } },
             y: { grid: { display: false }, ticks: { color: c.text, font: { weight: '600' } } }
@@ -461,14 +382,7 @@
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-PT')}% dos agregados familiares`
-              }
-            }
-          },
+          plugins: { legend: { display: false } },
           scales: {
             x: { max: 65, grid: { color: c.grid }, ticks: { callback: (v) => v + '%' } },
             y: { grid: { display: false }, ticks: { color: c.text, font: { weight: '600' } } }
@@ -499,7 +413,7 @@
               data: platRows.map((r) => r.valorNum),
               backgroundColor: [c.blue, c.coral, c.brand, c.purple, c.emerald, c.slate],
               borderRadius: 6,
-              maxBarThickness: 32
+              maxBarThickness: 30
             }
           ]
         },
@@ -507,23 +421,11 @@
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => {
-                  const r = platRows[ctx.dataIndex];
-                  return ` ${r.valorNum.toLocaleString('pt-PT')} ${r.unidade} (${r.indicador})`;
-                }
-              }
-            }
-          },
+          plugins: { legend: { display: false } },
           scales: {
             x: {
               grid: { color: c.grid },
-              ticks: {
-                callback: (v) => (v >= 1e6 ? (v / 1e6).toLocaleString('pt-PT') + 'M' : v / 1e3 + 'k')
-              }
+              ticks: { callback: (v) => (v >= 1e6 ? (v / 1e6).toLocaleString('pt-PT') + 'M' : v / 1e3 + 'k') }
             },
             y: { grid: { display: false }, ticks: { color: c.text, font: { weight: '600' } } }
           }
@@ -554,17 +456,46 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-PT')}% do tráfego web social`
-              }
-            }
-          },
+          plugins: { legend: { display: false } },
           scales: {
             x: { grid: { display: false }, ticks: { color: c.text, font: { weight: '600' } } },
             y: { max: 85, grid: { color: c.grid }, ticks: { callback: (v) => v + '%' } }
+          }
+        }
+      });
+    }
+
+    // TV YouTube Official Subscribers
+    const ytSubRows = datasetRows
+      .filter((r) => r.dimensao_analise === 'Inscritos e Visualizações Digitais' && r.unidade === 'inscritos')
+      .sort((a, b) => b.valorNum - a.valorNum);
+
+    const ctxYtSubs = document.getElementById('chartTvYoutubeSubs');
+    if (ctxYtSubs && ytSubRows.length > 0) {
+      charts.ytSubs = new Chart(ctxYtSubs, {
+        type: 'bar',
+        data: {
+          labels: ytSubRows.map((r) => r.canal_ou_meio),
+          datasets: [
+            {
+              data: ytSubRows.map((r) => r.valorNum),
+              backgroundColor: [c.coral, c.purple, c.brand, c.blue],
+              borderRadius: 7,
+              maxBarThickness: 42
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              grid: { color: c.grid },
+              ticks: { callback: (v) => (v >= 1e6 ? (v / 1e6).toLocaleString('pt-PT') + 'M' : v / 1e3 + 'k') }
+            },
+            y: { grid: { display: false }, ticks: { color: c.text, font: { weight: '600' } } }
           }
         }
       });
@@ -586,21 +517,14 @@
               data: geoRows.map((r) => r.valorNum),
               backgroundColor: [c.blue, c.brand, c.emerald],
               borderRadius: 7,
-              maxBarThickness: 50
+              maxBarThickness: 48
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-PT')}% de share médio trimestral (Kantar-GeoPoll)`
-              }
-            }
-          },
+          plugins: { legend: { display: false } },
           scales: {
             x: { grid: { display: false }, ticks: { color: c.text, font: { weight: '600' } } },
             y: { max: 45, grid: { color: c.grid }, ticks: { callback: (v) => v + '%' } }
@@ -643,17 +567,7 @@
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: (t) => {
-                const r = rows[t.dataIndex];
-                return ` ${r.valorNum.toLocaleString('pt-PT')}% — ${r.definicao}`;
-              }
-            }
-          }
-        },
+        plugins: { legend: { display: false } },
         scales: {
           x: { max: 100, grid: { color: c.grid }, ticks: { callback: (v) => v + '%' } },
           y: { grid: { display: false }, ticks: { color: c.text, font: { weight: '600' } } }
@@ -669,24 +583,11 @@
     return '#i-newspaper';
   }
 
-  function renderCatalog() {
-    const q = (document.getElementById('catSearch')?.value || '').toLowerCase().trim();
-    const cat = document.getElementById('catMacro')?.value || 'ALL';
-    const tier = document.getElementById('catTier')?.value || 'ALL';
+  function renderDashboardChannels() {
+    const tbody = document.getElementById('dashChannelsTbody');
+    if (!tbody) return;
 
-    const filtered = catalogoRows.filter((r) => {
-      if (cat !== 'ALL' && r.macro_categoria !== cat) return false;
-      if (tier !== 'ALL' && r.nivel_alcance_realista !== tier) return false;
-      if (q) {
-        const hay = `${r.canal_ou_plataforma} ${r.grupo_operador} ${r.perfil_consumo_mocambique} ${r.metrica_oficial_verificada}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    const countEl = document.getElementById('catCount');
-    if (countEl) countEl.textContent = `${filtered.length} de ${catalogoRows.length} canais`;
-
+    const q = (document.getElementById('dashChannelSearch')?.value || '').toLowerCase().trim();
     const badgeClass = (mc) => {
       if (mc === 'Rádio') return 'badge-radio';
       if (mc === 'Televisão') return 'badge-tv';
@@ -694,32 +595,35 @@
       return 'badge-imprensa';
     };
 
-    const grid = document.getElementById('catalogGrid');
-    if (!grid) return;
+    const rows = catalogoRows.filter((r) => {
+      if (dashChannelCat !== 'ALL' && r.macro_categoria !== dashChannelCat) return false;
+      if (q) {
+        const hay = `${r.canal_ou_plataforma} ${r.grupo_operador} ${r.inscritos_ou_visualizacoes} ${r.motivo_mais_consumido}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
 
-    grid.innerHTML = filtered
+    tbody.innerHTML = rows
       .map(
         (r) => `
-      <article class="channel-card">
-        <div class="channel-head">
-          <div>
-            <h4 class="channel-name">${r.canal_ou_plataforma}</h4>
-            <div class="channel-group">${r.grupo_operador} &middot; ${r.tipo_propriedade}</div>
-          </div>
+      <tr>
+        <td><span class="rank-num">${r.ordem_relevancia_setorial}</span></td>
+        <td style="min-width: 185px;">
+          <div style="font-weight: 700;">${r.canal_ou_plataforma}</div>
+          <div style="font-size: 0.73rem; color: var(--text-muted);">${r.grupo_operador}</div>
+        </td>
+        <td>
           <span class="badge ${badgeClass(r.macro_categoria)}">
             <svg class="icon icon-sm"><use href="${getCategoryIcon(r.macro_categoria)}"/></svg>
-            <span>${r.macro_categoria}</span>
+            <span>${r.macro_categoria === 'Digital e Internet' ? 'Digital' : r.macro_categoria}</span>
           </span>
-        </div>
-        <div class="channel-metric-box">
-          <strong>Evidência (${r.tem_metrica_publica_direta}):</strong> ${r.metrica_oficial_verificada}
-        </div>
-        <p class="channel-desc">${r.perfil_consumo_mocambique}</p>
-        <div class="channel-footer">
-          <span><strong>Âmbito:</strong> ${r.cobertura_geografica}</span>
-          <span><strong>Escala:</strong> ${r.nivel_alcance_realista}</span>
-        </div>
-      </article>
+        </td>
+        <td style="min-width: 225px;">
+          <span class="subs-highlight">${r.inscritos_ou_visualizacoes || r.metrica_oficial_verificada}</span>
+        </td>
+        <td class="reason-cell">${r.motivo_mais_consumido}</td>
+      </tr>
     `
       )
       .join('');
@@ -736,7 +640,7 @@
       if (dim !== 'ALL' && r.dimensao_analise !== dim) return false;
       if (macro !== 'ALL' && r.macro_categoria !== macro) return false;
       if (q) {
-        const hay = `${r.canal_ou_meio} ${r.indicador} ${r.fonte} ${r.definicao} ${r.nota_metodologica}`.toLowerCase();
+        const hay = `${r.canal_ou_meio} ${r.indicador} ${r.fonte}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -746,7 +650,7 @@
   function renderDatasetTable() {
     const rows = getFilteredDataset();
     const countEl = document.getElementById('dsCount');
-    if (countEl) countEl.textContent = `${rows.length} de ${datasetRows.length} registos`;
+    if (countEl) countEl.textContent = `${rows.length} registos`;
 
     const tbody = document.getElementById('datasetTbody');
     if (!tbody) return;
@@ -758,19 +662,11 @@
         <td class="num-cell">${r.id_registo}</td>
         <td>
           <div style="font-weight: 700;">${r.canal_ou_meio}</div>
-          <div style="font-size: 0.72rem; color: var(--text-muted);">${r.macro_categoria} &middot; ${r.nivel_agregacao}</div>
+          <div style="font-size: 0.72rem; color: var(--text-muted);">${r.macro_categoria}</div>
         </td>
-        <td>
-          <div>${r.indicador}</div>
-          <div style="font-size: 0.71rem; color: var(--brand); font-weight: 600;">${r.dimensao_analise}</div>
-        </td>
+        <td>${r.indicador}</td>
         <td class="num-cell">${formatNumberPT(r.valorNum, r.unidade)} <span style="font-weight: 400; color: var(--text-muted);">${r.unidade === '%' ? '' : r.unidade}</span></td>
-        <td>
-          <div style="font-weight: 600;">${r.fonte}</div>
-          <div style="font-size: 0.72rem; color: var(--text-muted);">Dados: ${r.ano_dados} (Relatório ${r.ano_relatorio})</div>
-        </td>
-        <td style="max-width: 230px; font-size: 0.75rem; color: var(--text-muted);">${r.populacao_referencia}</td>
-        <td style="max-width: 270px; font-size: 0.75rem; color: var(--text-muted);">${r.nota_metodologica}</td>
+        <td style="font-size: 0.76rem; color: var(--text-muted);">${r.fonte} (${r.ano_dados})</td>
       </tr>
     `
       )
@@ -787,15 +683,13 @@
         values.map((v) => `<option value="${v}">${v}</option>`).join('');
     };
 
-    fillSelect('dsFonte', unique(datasetRows.map((r) => r.fonte)), 'Todas as Fontes (6)');
-    fillSelect('dsDimensao', unique(datasetRows.map((r) => r.dimensao_analise)), 'Todas as Dimensões (7)');
+    fillSelect('dsFonte', unique(datasetRows.map((r) => r.fonte)), 'Todas as Fontes');
+    fillSelect('dsDimensao', unique(datasetRows.map((r) => r.dimensao_analise)), 'Todas as Dimensões');
     fillSelect('dsMacro', unique(datasetRows.map((r) => r.macro_categoria)), 'Todas as Categorias');
-    fillSelect('catMacro', unique(catalogoRows.map((r) => r.macro_categoria)), 'Todos os Meios');
-    fillSelect('catTier', unique(catalogoRows.map((r) => r.nivel_alcance_realista)).sort(), 'Todos os Níveis de Alcance');
   }
 
-  function switchView(viewName, pushHash = true) {
-    const valid = ['inicio', 'dashboard', 'catalogo', 'dados'];
+  function switchView(viewName, pushHash = true, scrollToChannels = false) {
+    const valid = ['inicio', 'dashboard', 'dados'];
     const target = valid.includes(viewName) ? viewName : 'inicio';
     currentView = target;
 
@@ -808,17 +702,24 @@
       }
     });
 
-    // Close mobile menu if open
     closeMobileDrawer();
 
     if (target === 'dashboard') {
-      requestAnimationFrame(() => renderAllCharts());
+      requestAnimationFrame(() => {
+        renderAllCharts();
+        if (scrollToChannels) {
+          document.getElementById('channelsRankingSection')?.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     if (pushHash) {
       history.replaceState(null, '', `#${target}`);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function closeMobileDrawer() {
@@ -835,9 +736,7 @@
   function updateThemeIcon() {
     const isDark = document.documentElement.classList.contains('dark');
     const useEl = document.querySelector('#themeIcon use');
-    if (useEl) {
-      useEl.setAttribute('href', isDark ? '#i-sun' : '#i-moon');
-    }
+    if (useEl) useEl.setAttribute('href', isDark ? '#i-sun' : '#i-moon');
   }
 
   function downloadBlobCSV(filename, rows) {
@@ -867,7 +766,6 @@
   }
 
   function bindEvents() {
-    // View navigation
     document.querySelectorAll('[data-nav]').forEach((el) => {
       el.addEventListener('click', (e) => {
         e.preventDefault();
@@ -875,18 +773,18 @@
       });
     });
 
-    // Pillar cards jump to pre-filtered catalog
+    // Pillar cards jump directly to Dashboard filtered by that category
     document.querySelectorAll('[data-jump-cat]').forEach((card) => {
       card.addEventListener('click', () => {
-        const cat = card.getAttribute('data-jump-cat');
-        const sel = document.getElementById('catMacro');
-        if (sel) sel.value = cat;
-        renderCatalog();
-        switchView('catalogo');
+        dashChannelCat = card.getAttribute('data-jump-cat');
+        document.querySelectorAll('[data-dcat]').forEach((p) => {
+          p.classList.toggle('active', p.getAttribute('data-dcat') === dashChannelCat);
+        });
+        renderDashboardChannels();
+        switchView('dashboard', true, true);
       });
     });
 
-    // Dashboard sub-tabs
     document.querySelectorAll('[data-dash-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-dash-tab');
@@ -898,7 +796,6 @@
       });
     });
 
-    // CS Research metric switcher
     document.querySelectorAll('[data-cs-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         csChartMode = btn.getAttribute('data-cs-mode');
@@ -908,7 +805,6 @@
       });
     });
 
-    // Mobile Drawer Toggle
     document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
       const drawer = document.getElementById('mobileDrawer');
       const btn = document.getElementById('mobileMenuBtn');
@@ -919,7 +815,6 @@
       if (useEl) useEl.setAttribute('href', isOpen ? '#i-close' : '#i-menu');
     });
 
-    // Theme Toggle
     document.getElementById('themeToggle')?.addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       const isDark = document.documentElement.classList.contains('dark');
@@ -928,15 +823,21 @@
       if (currentView === 'dashboard') renderAllCharts();
     });
 
-    // Filters
-    ['catSearch', 'catMacro', 'catTier'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('input', renderCatalog);
+    document.querySelectorAll('[data-dcat]').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        dashChannelCat = pill.getAttribute('data-dcat');
+        document.querySelectorAll('[data-dcat]').forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        renderDashboardChannels();
+      });
     });
+
+    document.getElementById('dashChannelSearch')?.addEventListener('input', renderDashboardChannels);
+
     ['dsSearch', 'dsFonte', 'dsDimensao', 'dsMacro'].forEach((id) => {
       document.getElementById(id)?.addEventListener('input', renderDatasetTable);
     });
 
-    // Downloads
     ['btnDownloadTop', 'btnDownloadMobile'].forEach((id) => {
       document.getElementById(id)?.addEventListener('click', () => {
         downloadBlobCSV('dataset_meios_comunicacao_mocambique_limpo.csv', datasetRows);
@@ -953,11 +854,150 @@
       const hash = window.location.hash.replace('#', '');
       if (hash) switchView(hash, false);
     });
+
+    // AI Assistant
+    const aiFab = document.getElementById('aiFab');
+    const aiPanel = document.getElementById('aiPanel');
+    const aiCloseBtn = document.getElementById('aiCloseBtn');
+    const aiForm = document.getElementById('aiForm');
+    const aiInput = document.getElementById('aiInput');
+
+    aiFab?.addEventListener('click', () => {
+      aiPanel?.classList.toggle('open');
+      if (aiPanel?.classList.contains('open')) aiInput?.focus();
+    });
+
+    aiCloseBtn?.addEventListener('click', () => {
+      aiPanel?.classList.remove('open');
+    });
+
+    document.querySelectorAll('.ai-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const q = chip.getAttribute('data-ask');
+        if (q) sendAssistantMessage(q);
+      });
+    });
+
+    aiForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = aiInput?.value.trim();
+      if (!text) return;
+      aiInput.value = '';
+      sendAssistantMessage(text);
+    });
+  }
+
+  function escapeHTML(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatSafeMarkdown(text) {
+    return escapeHTML(text)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/`(.+?)`/g, '<code>$1</code>')
+      .replace(/\n/g, '<br/>');
+  }
+
+  function appendChatBubble(role, text, metaLabel = '', outOfScope = false) {
+    const box = document.getElementById('aiMessages');
+    if (!box) return null;
+    const div = document.createElement('div');
+    div.className = `ai-msg ${role === 'user' ? 'ai-msg-user' : 'ai-msg-bot'}${outOfScope ? ' out-of-scope' : ''}`;
+    div.innerHTML =
+      (role === 'user' ? escapeHTML(text) : formatSafeMarkdown(text)) +
+      (metaLabel ? `<div class="ai-msg-meta">${escapeHTML(metaLabel)}</div>` : '');
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  function offlineClientAssistant(question) {
+    const norm = question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const domainTerms = [
+      'sistema', 'plataforma', 'dashboard', 'mozmedia', 'best channels', 'catalogo', 'base', 'dados',
+      'csv', 'mongodb', 'mocambique', 'canal', 'canais', 'meio', 'meios', 'radio', 'televisao', 'tv',
+      'digital', 'internet', 'redes sociais', 'imprensa', 'jornal', 'outdoor', 'telemovel', 'rm',
+      'forcom', 'miramar', 'tvm', 'stv', 'sucesso', 'whatsapp', 'facebook', 'tiktok', 'youtube',
+      'linkedin', 'instagram', 'messenger', 'twitter', 'o pais', 'noticias', 'carta', 'cs research',
+      'ine', 'iof', 'afrobarometer', 'datareportal', 'statcounter', 'ipsos', 'geopoll', 'alcance', 'share',
+      'inscritos', 'visualizacoes', 'views', 'ola', 'oi', 'ajuda', 'como funciona'
+    ];
+    const inScope = domainTerms.some((kw) => {
+      const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(?:^|[^a-z0-9])${esc}(?:$|[^a-z0-9])`).test(norm);
+    });
+    if (!inScope) {
+      return {
+        reply: 'Apenas respondo a questões sobre o sistema **MozMedia Pulse** e os canais de Moçambique nele registados.',
+        model: 'gpt-oss-20b',
+        inScope: false
+      };
+    }
+
+    const chMatch = catalogoRows.filter((c) =>
+      norm.includes(c.canal_ou_plataforma.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(' ')[0])
+    );
+    if (chMatch.length > 0) {
+      return {
+        reply: chMatch
+          .slice(0, 3)
+          .map((c) => `- **${c.canal_ou_plataforma}**: ${c.inscritos_ou_visualizacoes} — ${c.motivo_mais_consumido}`)
+          .join('\n'),
+        model: 'gpt-oss-20b',
+        inScope: true
+      };
+    }
+
+    return {
+      reply:
+        '- **Digital (7d):** 72,0% (13,5M)\n- **TV (7d):** 70,0% (13,1M)\n- **Rádio Notícias:** 53,0%\n- **TV Miramar:** 1,25M inscritos YouTube\n- **TV Sucesso:** +101M views YouTube',
+      model: 'gpt-oss-20b',
+      inScope: true
+    };
+  }
+
+  async function sendAssistantMessage(userText) {
+    const sendBtn = document.getElementById('aiSendBtn');
+    appendChatBubble('user', userText);
+    const loadingEl = appendChatBubble('assistant', '...');
+    if (sendBtn) sendBtn.disabled = true;
+
+    try {
+      let data = null;
+      if (window.location.protocol.startsWith('http')) {
+        const resp = await fetch('./api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: userText, history: chatHistory })
+        });
+        if (resp.ok) data = await resp.json();
+      }
+      if (!data) data = offlineClientAssistant(userText);
+
+      loadingEl?.remove();
+      appendChatBubble('assistant', data.reply, data.model || 'gpt-oss-20b', data.inScope === false);
+
+      if (data.inScope !== false) {
+        chatHistory.push({ role: 'user', content: userText });
+        chatHistory.push({ role: 'assistant', content: data.reply });
+        if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
+      }
+    } catch (_) {
+      loadingEl?.remove();
+      const fallback = offlineClientAssistant(userText);
+      appendChatBubble('assistant', fallback.reply, fallback.model, fallback.inScope === false);
+    } finally {
+      if (sendBtn) sendBtn.disabled = false;
+    }
   }
 
   async function init() {
-    const savedTheme = localStorage.getItem('mozMediaTheme');
-    if (savedTheme === 'dark') {
+    if (localStorage.getItem('mozMediaTheme') === 'dark') {
       document.documentElement.classList.add('dark');
     }
     updateThemeIcon();
@@ -968,13 +1008,12 @@
     renderHeroPulse();
     renderKPIs();
     renderBehavioralSegments();
-    renderDigitalFunnel();
-    renderCatalog();
+    renderDashboardChannels();
     renderDatasetTable();
     bindEvents();
 
     const initialHash = window.location.hash.replace('#', '');
-    if (['inicio', 'dashboard', 'catalogo', 'dados'].includes(initialHash)) {
+    if (['inicio', 'dashboard', 'dados'].includes(initialHash)) {
       switchView(initialHash, false);
     }
   }

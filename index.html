@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MozMedia Pulse · Best Channels Moz — Observatório de Media em Moçambique</title>
-  <meta name="description" content="Plataforma analítica e observatório auditado dos canais de comunicação mais consumidos em Moçambique." />
+  <title>MozMedia Pulse · Best Channels Moz</title>
+  <meta name="description" content="Observatório dos canais de comunicação mais consumidos em Moçambique." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -12,11 +12,10 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <!-- Professional Vector SVG Icon Sprite -->
+  <!-- Vector SVG Icon Sprite -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></symbol>
-    <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
     <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></symbol>
     <symbol id="i-radio" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></symbol>
     <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></symbol>
@@ -32,14 +31,14 @@
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
     <symbol id="i-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
   </svg>
 
-  <!-- Sticky Responsive Brand Header -->
+  <!-- Sticky Brand Header -->
   <header class="site-header">
     <div class="container">
       <div class="navbar">
-        <!-- Unique Brand Mark -->
         <a href="#inicio" class="brand-link" data-nav="inicio">
           <div class="brand-logo" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -53,11 +52,10 @@
               <span>MozMedia Pulse</span>
               <span class="brand-tag">MZ</span>
             </div>
-            <span class="brand-tagline">Best Channels Moz &middot; Observatório Auditado de Media</span>
+            <span class="brand-tagline">Best Channels Moz</span>
           </div>
         </a>
 
-        <!-- Desktop Navigation -->
         <nav class="nav-links" aria-label="Navegação Principal">
           <button class="nav-item active" data-nav="inicio">
             <svg class="icon"><use href="#i-home"/></svg>
@@ -65,313 +63,209 @@
           </button>
           <button class="nav-item" data-nav="dashboard">
             <svg class="icon"><use href="#i-chart"/></svg>
-            <span>Dashboard Analítica</span>
-          </button>
-          <button class="nav-item" data-nav="catalogo">
-            <svg class="icon"><use href="#i-layers"/></svg>
-            <span>Catálogo (19)</span>
+            <span>Dashboard &amp; Canais</span>
           </button>
           <button class="nav-item" data-nav="dados">
             <svg class="icon"><use href="#i-database"/></svg>
-            <span>Base Auditada (45)</span>
+            <span>Base de Dados (51)</span>
           </button>
         </nav>
 
-        <!-- Right Controls -->
         <div class="header-actions">
-          <span id="dataSourceBadge" class="status-badge desktop-only" title="Fonte ativa dos dados">
+          <span id="dataSourceBadge" class="status-badge desktop-only">
             <span class="status-dot"></span>
             <span id="dataSourceText">A sincronizar...</span>
           </span>
 
-          <button id="btnDownloadTop" class="btn desktop-only" title="Baixar Dataset CSV Limpo">
+          <button id="btnDownloadTop" class="btn desktop-only" title="Baixar CSV">
             <svg class="icon icon-sm"><use href="#i-download"/></svg>
             <span>CSV</span>
           </button>
 
-          <button id="themeToggle" class="btn btn-icon-only" aria-label="Alternar tema claro ou escuro" title="Alternar tema">
+          <button id="themeToggle" class="btn btn-icon-only" aria-label="Alternar tema">
             <svg id="themeIcon" class="icon"><use href="#i-moon"/></svg>
           </button>
 
-          <button id="mobileMenuBtn" class="btn btn-icon-only mobile-menu-btn" aria-label="Abrir menu" aria-expanded="false">
+          <button id="mobileMenuBtn" class="btn btn-icon-only mobile-menu-btn" aria-label="Menu" aria-expanded="false">
             <svg id="mobileMenuIcon" class="icon"><use href="#i-menu"/></svg>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Responsive Mobile Drawer -->
-    <div id="mobileDrawer" class="mobile-drawer" aria-label="Menu Móvel">
+    <!-- Mobile Drawer -->
+    <div id="mobileDrawer" class="mobile-drawer">
       <div class="mobile-nav-list">
         <button class="nav-item active" data-nav="inicio">
           <svg class="icon"><use href="#i-home"/></svg>
-          <span>Página Inicial</span>
+          <span>Início</span>
         </button>
         <button class="nav-item" data-nav="dashboard">
           <svg class="icon"><use href="#i-chart"/></svg>
-          <span>Dashboard Analítica</span>
-        </button>
-        <button class="nav-item" data-nav="catalogo">
-          <svg class="icon"><use href="#i-layers"/></svg>
-          <span>Catálogo de Canais (19)</span>
+          <span>Dashboard &amp; Canais</span>
         </button>
         <button class="nav-item" data-nav="dados">
           <svg class="icon"><use href="#i-database"/></svg>
-          <span>Base de Dados Auditada (45)</span>
+          <span>Base de Dados (51)</span>
         </button>
       </div>
       <div class="mobile-drawer-actions">
         <span class="status-badge">
           <span class="status-dot"></span>
-          <span id="dataSourceTextMobile">Sincronizado</span>
+          <span id="dataSourceTextMobile">Ativo</span>
         </span>
         <button id="btnDownloadMobile" class="btn btn-primary" style="flex: 1;">
           <svg class="icon icon-sm"><use href="#i-download"/></svg>
-          <span>Baixar Dataset CSV</span>
+          <span>Baixar CSV</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- ========================================================================
-       VIEW 1: PÁGINA INICIAL MODERNA (HOME / LANDING)
+       VIEW 1: PÁGINA INICIAL (LIMPA E OBJETIVA)
        ======================================================================== -->
   <div id="view-inicio" class="view-section active">
     <section class="hero-section">
       <div class="container">
         <div class="hero-grid">
-          <!-- Left Column: Brand Value Proposition -->
           <div>
             <div class="eyebrow-badge">
               <svg class="icon icon-sm"><use href="#i-shield"/></svg>
-              <span>Dados 100% Verificados &middot; Moçambique (2022–2026)</span>
+              <span>Dados Oficiais Auditados &middot; Moçambique</span>
             </div>
 
             <h1 class="hero-title">
-              Inteligência real sobre os <span class="highlight">canais de comunicação</span> mais consumidos em Moçambique.
+              Os <span class="highlight">canais de comunicação</span> mais consumidos em Moçambique.
             </h1>
 
             <p class="hero-lead">
-              O <strong>MozMedia Pulse</strong> consolida indicadores oficiais de televisão, rádio, imprensa e plataformas digitais num único sistema rigoroso — sem estimativas artificiais e com separação metodológica transparente.
+              Audiência, inscritos e visualizações reais de TV, rádio, imprensa e redes sociais numa plataforma única.
             </p>
 
             <div class="hero-cta-row">
               <button class="btn btn-primary btn-lg" data-nav="dashboard">
                 <svg class="icon"><use href="#i-chart"/></svg>
-                <span>Explorar Dashboard Analítica</span>
+                <span>Abrir Dashboard</span>
                 <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
               </button>
-              <button class="btn btn-lg" data-nav="catalogo">
-                <svg class="icon"><use href="#i-layers"/></svg>
-                <span>Ver os 19 Canais</span>
+              <button class="btn btn-lg" data-nav="dados">
+                <svg class="icon"><use href="#i-database"/></svg>
+                <span>Ver Base Bruta</span>
               </button>
             </div>
 
             <div class="hero-trust-strip">
               <div>
-                <div class="trust-stat-val font-mono">45</div>
-                <div class="trust-stat-lbl">Indicadores Auditados</div>
-              </div>
-              <div>
                 <div class="trust-stat-val font-mono">19</div>
-                <div class="trust-stat-lbl">Canais & Plataformas</div>
+                <div class="trust-stat-lbl">Canais Mapeados</div>
               </div>
               <div>
-                <div class="trust-stat-val font-mono">6</div>
-                <div class="trust-stat-lbl">Fontes Independentes</div>
+                <div class="trust-stat-val font-mono">51</div>
+                <div class="trust-stat-lbl">Métricas Reais</div>
+              </div>
+              <div>
+                <div class="trust-stat-val font-mono">7</div>
+                <div class="trust-stat-lbl">Fontes Oficiais</div>
               </div>
             </div>
           </div>
 
-          <!-- Right Column: Live Pulse Showcase Card -->
           <div class="hero-showcase">
             <div class="showcase-header">
               <div class="showcase-title">
                 <svg class="icon" style="color: var(--brand);"><use href="#i-activity"/></svg>
-                <span>Pulso Nacional de Audiência</span>
+                <span>Resumo Nacional</span>
               </div>
-              <span class="source-pill">Tempo Real &middot; DB</span>
+              <span class="source-pill">Dados Verificados</span>
             </div>
-
             <div id="heroPulseList" class="pulse-bars"></div>
-
-            <div class="card-note" style="margin-top: 1rem;">
-              Valores carregados diretamente da base validada, preservando o universo amostral de cada estudo oficial.
-            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 4 Strategic Ecosystem Pillars -->
+    <!-- 4 Compact Pillars -->
     <section class="landing-section">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-eyebrow">Arquitetura Mediática</div>
-            <h2 class="section-title">Os 4 Pilares do Consumo de Media em Moçambique</h2>
-            <p class="section-desc">Clique em qualquer vetor para explorar os canais e indicadores correspondentes.</p>
-          </div>
-          <button class="btn" data-nav="catalogo">
-            <span>Abrir Catálogo Completo</span>
-            <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
-          </button>
-        </div>
-
         <div class="pillars-grid">
-          <!-- Pillar 1: Rádio -->
           <article class="pillar-card" data-jump-cat="Rádio">
             <div class="pillar-icon-box" style="background: rgba(5, 150, 105, 0.13); color: var(--emerald);">
               <svg class="icon icon-lg"><use href="#i-radio"/></svg>
             </div>
             <div class="pillar-metric" style="color: var(--emerald);">53,0%</div>
-            <h3 class="pillar-title">Radiodifusão Nacional & Comunitária</h3>
-            <p class="pillar-text">Líder em consumo regular de notícias (Afrobarometer). A <em>Rádio Moçambique</em> (19 línguas locais) e 80–140 rádios comunitárias asseguram a cobertura rural.</p>
+            <h3 class="pillar-title">Rádio</h3>
+            <p class="pillar-text">1.º meio em notícias regulares; RM (19 línguas) e rádios comunitárias.</p>
             <div class="pillar-foot">
-              <span>Filtrar Canais de Rádio</span>
+              <span>Ver canais de Rádio</span>
               <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
             </div>
           </article>
 
-          <!-- Pillar 2: Televisão -->
           <article class="pillar-card" data-jump-cat="Televisão">
             <div class="pillar-icon-box" style="background: var(--blue-soft); color: var(--blue);">
               <svg class="icon icon-lg"><use href="#i-tv"/></svg>
             </div>
             <div class="pillar-metric" style="color: var(--blue);">70,0%</div>
-            <h3 class="pillar-title">Televisão Aberta & Satélite</h3>
-            <p class="pillar-text">Alcança 13,1 milhões de adultos 15+ por semana (CS Research), impulsionada por <em>TV Miramar</em>, <em>TVM</em>, <em>STV</em> e <em>TV Sucesso</em>.</p>
+            <h3 class="pillar-title">Televisão</h3>
+            <p class="pillar-text">13,1M espectadores semanais (15+); liderança entre Miramar, TVM, STV e Sucesso.</p>
             <div class="pillar-foot">
-              <span>Filtrar Canais de TV</span>
+              <span>Ver canais de TV</span>
               <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
             </div>
           </article>
 
-          <!-- Pillar 3: Digital -->
           <article class="pillar-card" data-jump-cat="Digital e Internet">
             <div class="pillar-icon-box" style="background: var(--purple-soft); color: var(--purple);">
               <svg class="icon icon-lg"><use href="#i-smartphone"/></svg>
             </div>
             <div class="pillar-metric" style="color: var(--purple);">72,0%</div>
-            <h3 class="pillar-title">Plataformas Digitais & Pacotes Sociais</h3>
-            <p class="pillar-text">13,5M adultos em media digitais e 12,3M em redes/mensageria (<em>WhatsApp</em>, <em>Facebook 4,1M</em>, <em>TikTok 3,7M</em> e <em>YouTube</em>).</p>
+            <h3 class="pillar-title">Digital &amp; Redes</h3>
+            <p class="pillar-text">13,5M adultos (7d); WhatsApp, Facebook (4,1M), TikTok (3,7M) e YouTube.</p>
             <div class="pillar-foot">
-              <span>Filtrar Plataformas Digitais</span>
+              <span>Ver plataformas</span>
               <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
             </div>
           </article>
 
-          <!-- Pillar 4: Imprensa -->
           <article class="pillar-card" data-jump-cat="Imprensa">
             <div class="pillar-icon-box" style="background: var(--gold-soft); color: var(--gold);">
               <svg class="icon icon-lg"><use href="#i-newspaper"/></svg>
             </div>
             <div class="pillar-metric" style="color: var(--gold);">78,0%</div>
-            <h3 class="pillar-title">Imprensa & Influência Institucional</h3>
-            <p class="pillar-text">Apesar de 6% de penetração semanal em volume, detém 78% de atenção publicitária e molda decisores via <em>Notícias</em>, <em>O País</em> e <em>Carta</em>.</p>
+            <h3 class="pillar-title">Imprensa</h3>
+            <p class="pillar-text">78% de atenção publicitária; O País, Jornal Notícias e Carta de Moçambique.</p>
             <div class="pillar-foot">
-              <span>Filtrar Órgãos de Imprensa</span>
+              <span>Ver jornais</span>
               <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
             </div>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6 Audited Sources Section -->
-    <section class="landing-section" style="padding-top: 0.5rem;">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-eyebrow">Governança & Transparência</div>
-            <h2 class="section-title">Fontes Oficiais que Alimentam o Sistema</h2>
-            <p class="section-desc">Cada registo no MongoDB Atlas e nos CSVs preserva a fonte, ano de recolha e nota metodológica original.</p>
-          </div>
-          <button class="btn" data-nav="dados">
-            <svg class="icon icon-sm"><use href="#i-database"/></svg>
-            <span>Inspecionar os 45 Registos</span>
-          </button>
-        </div>
-
-        <div class="sources-grid">
-          <div class="source-card">
-            <div class="source-icon"><svg class="icon"><use href="#i-activity"/></svg></div>
-            <div>
-              <h4>CS Research · Media Compass (2026)</h4>
-              <p>Inquérito multimeios nacional (n = 2.964; universo 18,6M 15+ anos) sobre penetração semanal e atenção publicitária.</p>
-            </div>
-          </div>
-          <div class="source-card">
-            <div class="source-icon"><svg class="icon"><use href="#i-home"/></svg></div>
-            <div>
-              <h4>INE · Orçamento Familiar (IOF 2022)</h4>
-              <p>Estatística oficial do Estado moçambicano sobre posse domiciliar de telemóvel, televisor, antena e rádio.</p>
-            </div>
-          </div>
-          <div class="source-card">
-            <div class="source-icon"><svg class="icon"><use href="#i-users"/></svg></div>
-            <div>
-              <h4>Afrobarometer · Round 9 (2024)</h4>
-              <p>Inquérito representativo urbano e rural (18+) sobre frequência de consumo de notícias por tipo de meio.</p>
-            </div>
-          </div>
-          <div class="source-card">
-            <div class="source-icon"><svg class="icon"><use href="#i-globe"/></svg></div>
-            <div>
-              <h4>DataReportal / Kepios (Digital 2026)</h4>
-              <p>Conexões celulares GSMA (19,1M), utilizadores ITU (7,12M) e alcance de anúncios Meta, ByteDance, LinkedIn e X.</p>
-            </div>
-          </div>
-          <div class="source-card">
-            <div class="source-icon"><svg class="icon"><use href="#i-chart"/></svg></div>
-            <div>
-              <h4>StatCounter Global Stats (2026)</h4>
-              <p>Participação auditada de tráfego web social e vídeo em Moçambique, evidenciando o peso do Facebook e YouTube.</p>
-            </div>
-          </div>
-          <div class="source-card">
-            <div class="source-icon"><svg class="icon"><use href="#i-tv"/></svg></div>
-            <div>
-              <h4>Ipsos Moçambique & Kantar-GeoPoll</h4>
-              <p>Referências públicas auditadas de quota de audiência televisiva (<em>share</em>) para TV Miramar, STV e TVM.</p>
-            </div>
-          </div>
         </div>
       </div>
     </section>
   </div>
 
   <!-- ========================================================================
-       VIEW 2: DASHBOARD ANALÍTICA INTERATIVA
+       VIEW 2: DASHBOARD & LISTA ORGANIZADA DOS 19 CANAIS
        ======================================================================== -->
   <div id="view-dashboard" class="view-section">
     <div class="container">
       <div class="workspace-header">
         <div class="workspace-bar">
-          <div>
-            <div class="section-eyebrow">Painel Analítico</div>
-            <h2 class="section-title">Dashboard Multimeios & Digital</h2>
-          </div>
+          <h2 class="section-title">Dashboard Analítica</h2>
           <div class="sub-tabs" role="tablist">
             <button class="sub-tab-btn active" data-dash-tab="panel-multimeios">
               <svg class="icon icon-sm"><use href="#i-chart"/></svg>
-              <span>1. Panorama Multimeios</span>
+              <span>Multimeios</span>
             </button>
             <button class="sub-tab-btn" data-dash-tab="panel-digital">
               <svg class="icon icon-sm"><use href="#i-smartphone"/></svg>
-              <span>2. Ecossistema Digital</span>
+              <span>Digital &amp; Redes</span>
             </button>
             <button class="sub-tab-btn" data-dash-tab="panel-broadcast">
               <svg class="icon icon-sm"><use href="#i-tv"/></svg>
-              <span>3. Televisão & Rádio</span>
+              <span>TV &amp; YouTube</span>
             </button>
-          </div>
-        </div>
-
-        <div class="method-banner">
-          <svg class="icon" style="color: var(--brand); margin-top: 2px;"><use href="#i-shield"/></svg>
-          <div>
-            <strong>Isolamento Metodológico Ativo:</strong> Cada visualização agrupa exclusivamente métricas do mesmo estudo e população de referência, impedindo somas inválidas entre percentagens amostrais, lares e contas publicitárias.
           </div>
         </div>
 
@@ -384,27 +278,24 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Penetração Semanal vs. Atenção Publicitária (15+)</h3>
-                <p class="card-subtitle">Amostra n = 2.964 &middot; Universo: 18,6 milhões de adultos (15+)</p>
+                <h3 class="card-title">Penetração (7d) vs. Atenção (15+)</h3>
+                <p class="card-subtitle">CS Research 2026 &middot; n = 2.964 (18,6M adultos)</p>
               </div>
-              <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
-                <button class="btn btn-primary" data-cs-mode="penetracao" style="padding: 0.35rem 0.7rem; font-size: 0.75rem;">Penetração (7d)</button>
-                <button class="btn" data-cs-mode="atencao" style="padding: 0.35rem 0.7rem; font-size: 0.75rem;">Atenção Anúncios</button>
+              <div style="display: flex; gap: 0.35rem;">
+                <button class="btn btn-primary" data-cs-mode="penetracao" style="padding: 0.32rem 0.65rem; font-size: 0.74rem;">Alcance</button>
+                <button class="btn" data-cs-mode="atencao" style="padding: 0.32rem 0.65rem; font-size: 0.74rem;">Atenção</button>
               </div>
             </div>
             <div class="chart-wrap">
               <canvas id="chartCsMain"></canvas>
-            </div>
-            <div class="card-note">
-              <strong>Fonte:</strong> CS Research — <em>Mozambique Media Compass</em> (março de 2026). O Digital (72%) e a TV (70%) lideram o alcance semanal, enquanto Outdoor (92%) e Imprensa (78%) lideram a atenção publicitária.
             </div>
           </div>
 
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Volume Semanal Projetado em Pessoas (15+)</h3>
-                <p class="card-subtitle">Pessoas alcançadas nos últimos 7 dias e perfis cruzados</p>
+                <h3 class="card-title">Pessoas Alcançadas em 7 Dias (15+)</h3>
+                <p class="card-subtitle">Volume estimado e perfis cruzados</p>
               </div>
               <span class="source-pill">CS Research 2026</span>
             </div>
@@ -419,32 +310,26 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Consumo Regular de Notícias Nacional (Urbano + Rural)</h3>
-                <p class="card-subtitle">Adultos (18+) que consomem notícias todos os dias ou várias vezes por semana</p>
+                <h3 class="card-title">Consumo Regular de Notícias</h3>
+                <p class="card-subtitle">Nacional urbano + rural (18+)</p>
               </div>
               <span class="source-pill">Afrobarometer R9</span>
             </div>
             <div class="chart-wrap">
               <canvas id="chartAfroNews"></canvas>
             </div>
-            <div class="card-note">
-              A Rádio lidera o hábito noticioso nacional (53%) graças à cobertura nas zonas rurais onde não há rede elétrica nem dados móveis.
-            </div>
           </div>
 
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Posse de Equipamentos nos Agregados Familiares</h3>
-                <p class="card-subtitle">Percentagem de lares moçambicanos com equipamento funcional</p>
+                <h3 class="card-title">Equipamentos nos Lares</h3>
+                <p class="card-subtitle">Agregados familiares com posse (%)</p>
               </div>
               <span class="source-pill">INE · IOF 2022</span>
             </div>
             <div class="chart-wrap">
               <canvas id="chartIneIof"></canvas>
-            </div>
-            <div class="card-note">
-              O telemóvel está presente em 55,6% dos lares, servindo também como recetor de rádio FM e porta de acesso a pacotes sociais.
             </div>
           </div>
         </div>
@@ -456,109 +341,104 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Funil de Conectividade vs. Uso de Pacotes Sociais</h3>
-                <p class="card-subtitle">Enquadramento metodológico entre GSMA, CS Research e ITU</p>
-              </div>
-              <span class="source-pill">Multi-Fonte</span>
-            </div>
-            <div id="digitalFunnel" class="funnel-list"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">Alcance Publicitário & Membros por Plataforma</h3>
-                <p class="card-subtitle">Contas reportadas pelas ferramentas oficiais de anúncios</p>
+                <h3 class="card-title">Contas &amp; Membros por Plataforma</h3>
+                <p class="card-subtitle">Alcance publicitário oficial</p>
               </div>
               <span class="source-pill">DataReportal 2026</span>
             </div>
-            <div class="chart-wrap chart-wrap-tall">
+            <div class="chart-wrap">
               <canvas id="chartDigitalPlatforms"></canvas>
             </div>
-            <div class="card-note">
-              TikTok reflete apenas adultos <strong>18+ anos</strong> (3,70M) e LinkedIn reflete <strong>membros registados</strong> (880 mil). O WhatsApp não expõe volume individual de anúncios na API pública da Meta.
-            </div>
           </div>
-        </div>
 
-        <div class="grid-2">
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Quota de Tráfego Web Social & Vídeo</h3>
-                <p class="card-subtitle">Participação em acessos via navegador mobile e desktop em Moçambique</p>
+                <h3 class="card-title">Quota de Tráfego Web Social</h3>
+                <p class="card-subtitle">Acessos via navegador mobile/desktop</p>
               </div>
               <span class="source-pill">StatCounter 2026</span>
             </div>
             <div class="chart-wrap">
               <canvas id="chartWebTraffic"></canvas>
             </div>
-            <div class="card-note">
-              Confirma o <strong>YouTube (8,45%)</strong> como 2.ª maior plataforma em tráfego web social/vídeo no país após o Facebook (74,7%).
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">Conclusões Estratégicas Digitais</h3>
-                <p class="card-subtitle">Evidências consolidadas para planeamento de comunicação</p>
-              </div>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 0.85rem;">
-              <div class="channel-metric-box">
-                <strong>Efeito Zero-Rating (WhatsApp + Facebook):</strong> Os pacotes móveis pré-pagos das operadoras explicam os 12,3M de adultos ativos em redes/mensageria face aos 7,12M com Internet aberta completa.
-              </div>
-              <div class="channel-metric-box" style="border-left-color: var(--coral);">
-                <strong>Tração Jovem no TikTok:</strong> Com 3,70M de contas adultas (18+), o TikTok rivaliza diretamente com o Facebook (4,10M) no consumo de vídeo curto urbano.
-              </div>
-              <div class="channel-metric-box" style="border-left-color: var(--gold);">
-                <strong>Canais B2B e Comerciais:</strong> LinkedIn (880 mil) e Instagram (729 mil) concentram o público corporativo, institucional e urbano de maior poder aquisitivo.
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      <!-- SUB-PANEL 3: BROADCAST -->
+      <!-- SUB-PANEL 3: TV & YOUTUBE -->
       <section id="panel-broadcast" class="dash-panel">
         <div class="grid-2">
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Referência Auditada de Quota Televisiva (Share Médio %)</h3>
-                <p class="card-subtitle">Comparação multi-canal publicada abertamente em Moçambique</p>
+                <h3 class="card-title">Inscritos no YouTube (Canais de TV)</h3>
+                <p class="card-subtitle">TV Sucesso lidera views (+101M) · Miramar lidera inscritos (1,25M)</p>
               </div>
-              <span class="source-pill">Kantar-GeoPoll</span>
+              <span class="source-pill">YouTube Oficial</span>
             </div>
             <div class="chart-wrap">
-              <canvas id="chartTvShare"></canvas>
-            </div>
-            <div class="card-note">
-              Em levantamentos urbanos mais recentes divulgados pela <strong>Ipsos Moçambique (2024)</strong>, a <strong>TV Miramar atingiu 52,0% de share</strong> entre os aparelhos ligados nas zonas urbanas.
+              <canvas id="chartTvYoutubeSubs"></canvas>
             </div>
           </div>
 
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Rigor na Classificação de TV, Rádio e Imprensa</h3>
-                <p class="card-subtitle">Enquadramento transparente sobre dados comerciais vs. públicos</p>
+                <h3 class="card-title">Share Televisivo Auditado (%)</h3>
+                <p class="card-subtitle">Miramar lidera urbano (52% Ipsos) e série GeoPoll (33%)</p>
               </div>
+              <span class="source-pill">GeoPoll &amp; Ipsos</span>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 0.8rem;">
-              <div class="segment-box">
-                <div class="lbl">Estudos Comerciais sob Licença</div>
-                <div class="desc">Medições contínuas por estação (<em>CS Research</em>, <em>Ipsos</em>, <em>Intercampus</em>) são privadas. Por rigor estatístico, o sistema não inventa percentagens artificiais para canais sem série aberta (ex.: <em>TV Sucesso</em> ou <em>SFM</em>).</div>
-              </div>
-              <div class="segment-box">
-                <div class="lbl">Cobertura Territorial da Rádio</div>
-                <div class="desc">A <strong>Rádio Moçambique</strong> (19 línguas nacionais) e as <strong>80 a 140 Rádios Comunitárias</strong> (~50–60 no FORCOM) garantem o acesso informativo nos distritos rurais.</div>
-              </div>
-              <div class="segment-box">
-                <div class="lbl">Atenção Qualificada na Imprensa (78%)</div>
-                <div class="desc"><em>Jornal Notícias</em>, <em>O País</em> (100% digital) e <em>Carta de Moçambique</em> combinam leitura institucional com a 2.ª maior taxa de atenção publicitária do país (78%).</div>
-              </div>
+            <div class="chart-wrap">
+              <canvas id="chartTvShare"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LISTA ORGANIZADA DOS 19 CANAIS -->
+      <section id="channelsRankingSection" class="dash-channels-section" aria-label="Canais Mais Consumidos">
+        <div class="card">
+          <div class="card-header" style="margin-bottom: 0.9rem;">
+            <div>
+              <h3 class="card-title" style="font-size: 1.08rem;">Canais de Comunicação Mais Consumidos (19)</h3>
+              <p class="card-subtitle">Inscritos, visualizações, alcance e fator determinante de consumo</p>
+            </div>
+            <div class="pill-filter-row" id="dashChannelPills">
+              <button class="filter-pill active" data-dcat="ALL">Todos (19)</button>
+              <button class="filter-pill" data-dcat="Rádio">Rádio (4)</button>
+              <button class="filter-pill" data-dcat="Televisão">TV (4)</button>
+              <button class="filter-pill" data-dcat="Digital e Internet">Digital (8)</button>
+              <button class="filter-pill" data-dcat="Imprensa">Imprensa (3)</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 0.85rem; display: flex; gap: 0.6rem; flex-wrap: wrap;">
+            <div class="search-wrap">
+              <svg class="icon icon-sm"><use href="#i-search"/></svg>
+              <input id="dashChannelSearch" type="search" class="input-control" placeholder="Filtrar canal ou operador (ex: Miramar, Sucesso, WhatsApp, RM)..." />
+            </div>
+            <button id="btnDownloadCatalog" class="btn">
+              <svg class="icon icon-sm"><use href="#i-download"/></svg>
+              <span>Baixar Canais CSV</span>
+            </button>
+          </div>
+
+          <div class="table-container" style="border: 1px solid var(--border); box-shadow: none;">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Canal / Operador</th>
+                    <th>Meio</th>
+                    <th>Inscritos, Views &amp; Alcance</th>
+                    <th>Por que é mais consumido</th>
+                  </tr>
+                </thead>
+                <tbody id="dashChannelsTbody"></tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -567,65 +447,28 @@
   </div>
 
   <!-- ========================================================================
-       VIEW 3: CATÁLOGO INTERATIVO DE 19 CANAIS
+       VIEW 3: BASE DE DADOS BRUTA (51 REGISTOS)
        ======================================================================== -->
-  <div id="view-catalogo" class="view-section">
+  <div id="view-dados" class="view-section">
     <div class="container">
       <div class="workspace-header">
         <div class="workspace-bar">
-          <div>
-            <div class="section-eyebrow">Mapeamento Setorial</div>
-            <h2 class="section-title">Catálogo Classificado de Canais e Plataformas (19)</h2>
-          </div>
-          <button id="btnDownloadCatalog" class="btn btn-primary">
+          <h2 class="section-title">Base Quantitativa (51 Registos)</h2>
+          <button id="btnDownloadFiltered" class="btn btn-primary">
             <svg class="icon icon-sm"><use href="#i-download"/></svg>
-            <span>Baixar Catálogo CSV</span>
+            <span>Exportar CSV</span>
           </button>
         </div>
 
         <div class="filter-bar">
           <div class="search-wrap">
             <svg class="icon icon-sm"><use href="#i-search"/></svg>
-            <input id="catSearch" type="search" class="input-control" placeholder="Pesquisar canal, operador ou perfil (ex: Miramar, RM, SOICO, WhatsApp)..." />
+            <input id="dsSearch" type="search" class="input-control" placeholder="Pesquisar indicador, canal ou fonte..." />
           </div>
-          <select id="catMacro" class="select-control" aria-label="Filtrar por meio"></select>
-          <select id="catTier" class="select-control" aria-label="Filtrar por escala de alcance"></select>
-          <span id="catCount" class="source-pill">19 canais</span>
-        </div>
-      </div>
-
-      <div id="catalogGrid" class="channel-grid"></div>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       VIEW 4: EXPLORADOR DA BASE DE DADOS AUDITADA (45 REGISTOS)
-       ======================================================================== -->
-  <div id="view-dados" class="view-section">
-    <div class="container">
-      <div class="workspace-header">
-        <div class="workspace-bar">
-          <div>
-            <div class="section-eyebrow">Repositório Tidy Data &middot; MongoDB Atlas</div>
-            <h2 class="section-title">Base Quantitativa Auditada (45 Indicadores)</h2>
-          </div>
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-            <button id="btnDownloadFiltered" class="btn btn-primary">
-              <svg class="icon icon-sm"><use href="#i-download"/></svg>
-              <span>Exportar Vista Filtrada (.CSV)</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="filter-bar">
-          <div class="search-wrap">
-            <svg class="icon icon-sm"><use href="#i-search"/></svg>
-            <input id="dsSearch" type="search" class="input-control" placeholder="Filtrar indicador, canal, fonte ou nota metodológica..." />
-          </div>
-          <select id="dsDimensao" class="select-control" aria-label="Filtrar dimensão de análise"></select>
-          <select id="dsFonte" class="select-control" aria-label="Filtrar fonte"></select>
-          <select id="dsMacro" class="select-control" aria-label="Filtrar categoria"></select>
-          <span id="dsCount" class="source-pill">45 registos</span>
+          <select id="dsDimensao" class="select-control" aria-label="Dimensão"></select>
+          <select id="dsFonte" class="select-control" aria-label="Fonte"></select>
+          <select id="dsMacro" class="select-control" aria-label="Categoria"></select>
+          <span id="dsCount" class="source-pill">51 registos</span>
         </div>
       </div>
 
@@ -636,11 +479,9 @@
               <tr>
                 <th>ID</th>
                 <th>Canal / Meio</th>
-                <th>Indicador & Dimensão</th>
+                <th>Indicador</th>
                 <th>Valor</th>
-                <th>Fonte & Ano</th>
-                <th>População de Referência</th>
-                <th>Nota Metodológica</th>
+                <th>Fonte &amp; Ano</th>
               </tr>
             </thead>
             <tbody id="datasetTbody"></tbody>
@@ -650,47 +491,57 @@
     </div>
   </div>
 
-  <!-- Branded Responsive Footer -->
-  <footer class="site-footer">
+  <!-- Minimal Clean Footer -->
+  <footer class="site-footer" style="padding: 1.35rem 0;">
     <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="brand-name" style="margin-bottom: 0.5rem;">
-            <span>MozMedia Pulse</span>
-            <span class="brand-tag">Best Channels Moz</span>
-          </div>
-          <p style="font-size: 0.81rem; color: var(--text-muted); margin: 0; max-width: 420px;">
-            Sistema analítico e base de dados limpa sobre consumo de comunicação social e plataformas digitais em Moçambique, integrado ao MongoDB Atlas (<code>bestchaneldb</code>).
-          </p>
-        </div>
-
-        <div class="footer-col">
-          <h4>Navegação Rápida</h4>
-          <ul class="footer-links">
-            <li><button data-nav="inicio">Página Inicial</button></li>
-            <li><button data-nav="dashboard">Dashboard Analítica</button></li>
-            <li><button data-nav="catalogo">Catálogo de 19 Canais</button></li>
-            <li><button data-nav="dados">Base de Dados Auditada (45)</button></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Fontes Verificadas</h4>
-          <ul class="footer-links">
-            <li><span>CS Research &middot; Media Compass 2026</span></li>
-            <li><span>INE Moçambique &middot; IOF 2022</span></li>
-            <li><span>Afrobarometer &middot; Round 9</span></li>
-            <li><span>DataReportal 2026 &amp; StatCounter</span></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <span>&copy; 2026 Best Channels Moz &middot; Identidade Visual MozMedia Pulse</span>
-        <span>Arquitetura Responsiva &middot; MongoDB Atlas + CSV Auditado</span>
+      <div class="footer-bottom" style="padding-top: 0;">
+        <span><strong>MozMedia Pulse</strong> &middot; Best Channels Moz</span>
+        <span>Fontes: CS Research 2026 &middot; INE IOF 2022 &middot; Afrobarometer &middot; DataReportal 2026 &middot; StatCounter &middot; Ipsos/GeoPoll</span>
       </div>
     </div>
   </footer>
+
+  <!-- Assistente IA (gpt-oss-20b · Restrito ao Sistema) -->
+  <button id="aiFab" class="ai-fab" aria-label="Abrir Assistente IA">
+    <svg class="icon"><use href="#i-bot"/></svg>
+    <span class="ai-fab-label">Assistente IA</span>
+  </button>
+
+  <aside id="aiPanel" class="ai-panel" aria-label="Assistente IA do Sistema">
+    <div class="ai-panel-header">
+      <div class="ai-header-info">
+        <div class="ai-avatar">
+          <svg class="icon"><use href="#i-bot"/></svg>
+        </div>
+        <div>
+          <h3 class="ai-title">Assistente MozMedia</h3>
+          <span class="ai-subtitle">gpt-oss-20b &middot; Apenas Sistema</span>
+        </div>
+      </div>
+      <button id="aiCloseBtn" class="ai-close-btn" aria-label="Fechar">
+        <svg class="icon icon-sm"><use href="#i-close"/></svg>
+      </button>
+    </div>
+
+    <div id="aiMessages" class="ai-messages">
+      <div class="ai-msg ai-msg-bot">
+        Pergunte sobre os <strong>19 canais</strong>, inscritos/visualizações ou métricas do sistema.
+      </div>
+    </div>
+
+    <div class="ai-suggestions">
+      <button class="ai-chip" data-ask="Quais os canais com mais inscritos e visualizações?">Mais inscritos/views</button>
+      <button class="ai-chip" data-ask="Por que a Rádio Moçambique e o WhatsApp lideram?">RM e WhatsApp</button>
+      <button class="ai-chip" data-ask="Dados da TV Miramar e TV Sucesso">Miramar vs Sucesso</button>
+    </div>
+
+    <form id="aiForm" class="ai-input-bar" autocomplete="off">
+      <input id="aiInput" type="text" class="ai-input" placeholder="Questão sobre os dados do sistema..." maxlength="500" required />
+      <button id="aiSendBtn" type="submit" class="ai-send-btn" aria-label="Enviar">
+        <svg class="icon icon-sm"><use href="#i-send"/></svg>
+      </button>
+    </form>
+  </aside>
 
   <script src="./js/data.js"></script>
   <script src="./js/app.js"></script>
