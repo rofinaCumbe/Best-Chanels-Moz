@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Best Channels Moz — Observatório de Media & Consumo Digital em Moçambique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">MZ</div>
+          <div>
+            <h1 class="brand-title">Observatório de Canais de Comunicação — Moçambique</h1>
+            <p class="brand-subtitle">Dashboard baseada exclusivamente em dados auditados (CS Research 2026, INE IOF 2022, Afrobarometer, DataReportal 2026, StatCounter, Ipsos/GeoPoll)</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnDownloadDataset" class="btn btn-primary" title="Baixar base quantitativa completa (45 registos)">
+            <span>&#8681; Baixar Dataset CSV</span>
+          </button>
+          <button id="btnDownloadCatalog" class="btn" title="Baixar catálogo classificado (19 canais)">
+            <span>&#8681; Catálogo Canais CSV</span>
+          </button>
+          <button id="themeToggle" class="btn" aria-label="Alternar tema">
+            <span id="themeLabel">Modo Escuro</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs" aria-label="Secções da Dashboard">
+        <button class="tab-btn active" data-tab="tab-multimeios">1. Panorama Multimeios</button>
+        <button class="tab-btn" data-tab="tab-digital">2. Ecossistema Digital & Redes Sociais</button>
+        <button class="tab-btn" data-tab="tab-broadcast">3. Televisão & Radiodifusão</button>
+        <button class="tab-btn" data-tab="tab-catalogo">4. Catálogo de Canais (19)</button>
+        <button class="tab-btn" data-tab="tab-dados">5. Base de Dados Auditada (45)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Methodological Guardrail Banner -->
+    <div class="method-banner">
+      <div>
+        <strong>Rigor Metodológico Ativo:</strong> Cada gráfico isola estritamente indicadores do mesmo estudo e população de referência. Percentagens de penetração amostral (<em>CS Research 15+</em> e <em>Afrobarometer 18+</em>), posse domiciliar (<em>INE</em>) e contas publicitárias (<em>DataReportal</em>) nunca são somadas nem misturadas num mesmo eixo.
+      </div>
+    </div>
+
+    <!-- Top KPI Cards -->
+    <section id="kpiGrid" class="kpi-grid" aria-label="Indicadores Principais"></section>
+
+    <!-- TAB 1: Panorama Multimeios -->
+    <section id="tab-multimeios" class="tab-panel active">
+      <div class="grid-2">
+        <!-- CS Research Reach vs Ad Attention -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Penetração Semanal vs. Atenção Publicitária (Adultos 15+)</h2>
+              <p class="card-subtitle">Amostra nacional n = 2.964 &middot; Universo estimado: 18,6 milhões (15+ anos)</p>
+            </div>
+            <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+              <button class="btn btn-primary" data-cs-mode="penetracao" style="padding: 0.32rem 0.65rem; font-size: 0.74rem;">Penetração (7d)</button>
+              <button class="btn" data-cs-mode="atencao" style="padding: 0.32rem 0.65rem; font-size: 0.74rem;">Atenção Anúncios</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartCsMain"></canvas>
+          </div>
+          <div class="card-note">
+            <strong>Fonte:</strong> CS Research — <em>Mozambique Media Compass</em> (lançado em março de 2026). Enquanto o Digital (72%) e a TV (70%) lideram em alcance semanal, o Outdoor (92%) e a Imprensa Escrita (78%) lideram na atenção dedicada aos anúncios.
+          </div>
+        </div>
+
+        <!-- CS Research Projected Headcount + Hybrid Segments -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Audiência Semanal Estimada em Pessoas (15+ anos)</h2>
+              <p class="card-subtitle">Projeção populacional nos 7 dias anteriores à entrevista (não somável entre meios)</p>
+            </div>
+            <span class="source-pill">CS Research 2026</span>
+          </div>
+          <div class="chart-wrap" style="height: 200px;">
+            <canvas id="chartCsVolume"></canvas>
+          </div>
+          <div id="csSegments" class="segment-grid"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Afrobarometer News -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Consumo Regular de Notícias a Nível Nacional (Urbano + Rural)</h2>
+              <p class="card-subtitle">Cidadãos adultos (18+) que obtêm notícias todos os dias ou algumas vezes por semana</p>
+            </div>
+            <span class="source-pill">Afrobarometer R9</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartAfroNews"></canvas>
+          </div>
+          <div class="card-note">
+            <strong>Por que a Rádio lidera aqui (53%)?</strong> O Afrobarometer mede especificamente o hábito informativo nacional (incluindo zonas rurais profundas sem eletricidade ou dados móveis, onde a <em>Rádio Moçambique</em> e as <em>Rádios Comunitárias</em> são hegemónicas).
+          </div>
+        </div>
+
+        <!-- INE IOF 2022 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Posse de Equipamentos de Comunicação nos Lares</h2>
+              <p class="card-subtitle">Percentagem de agregados familiares moçambicanos que possuem cada equipamento</p>
+            </div>
+            <span class="source-pill">INE · IOF 2022</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartIneIof"></canvas>
+          </div>
+          <div class="card-note">
+            <strong>Nota estrutural (INE):</strong> Apenas 13,2% dos lares têm rádio físico dedicado porque grande parte da escuta migrou para os telemóveis (presentes em 55,6% dos lares). Na televisão (22,5% dos lares), a visualização comunitária e familiar multiplica o alcance total.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Ecossistema Digital & Redes Sociais -->
+    <section id="tab-digital" class="tab-panel">
+      <div class="grid-2">
+        <!-- Digital Structural Funnel -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Estrutura de Conectividade vs. Uso de Pacotes Sociais</h2>
+              <p class="card-subtitle">Como interpretar corretamente as diferenças entre ITU/DataReportal e CS Research</p>
+            </div>
+            <span class="source-pill">Cruzamento Metodológico</span>
+          </div>
+          <div id="digitalFunnel" class="funnel-list"></div>
+        </div>
+
+        <!-- Platform Ad Reach -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Alcance Publicitário & Registos por Plataforma Digital</h2>
+              <p class="card-subtitle">Contas/identidades reportadas pelas ferramentas de planeamento de anúncios</p>
+            </div>
+            <span class="source-pill">DataReportal 2026</span>
+          </div>
+          <div class="chart-wrap chart-wrap-tall">
+            <canvas id="chartDigitalPlatforms"></canvas>
+          </div>
+          <div class="card-note">
+            <strong>Aviso metodológico:</strong> O TikTok reporta apenas adultos <strong>18+ anos</strong> (3,70M) e o LinkedIn reporta <strong>membros registados</strong> acumulados (880 mil). O <strong>WhatsApp</strong> não figura neste gráfico porque a Meta não expõe o alcance individual do WhatsApp na ferramenta pública de anúncios.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- StatCounter Web Traffic -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Quota de Tráfego Web Social & Vídeo (Browser Mobile/Desktop)</h2>
+              <p class="card-subtitle">Plataformas com maior participação em acessos web sociais em Moçambique</p>
+            </div>
+            <span class="source-pill">StatCounter 2026</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartWebTraffic"></canvas>
+          </div>
+          <div class="card-note">
+            <strong>Posição do YouTube (8,45%):</strong> Embora ausente nos relatórios de anúncios abertos para Moçambique, o StatCounter confirma o YouTube como a 2.ª maior plataforma em tráfego web social/vídeo no país, logo após o Facebook (74,7%).
+          </div>
+        </div>
+
+        <!-- Insights Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Síntese Realista do Consumo Digital em Moçambique</h2>
+              <p class="card-subtitle">Conclusões suportadas exclusivamente pelos dados verificados</p>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.84rem; color: var(--text-muted);">
+            <div class="channel-metric-box">
+              <strong>1. Hegemonia da dupla WhatsApp + Facebook:</strong> Os 12,3 milhões de adultos ativos semanalmente em redes/mensageria (CS Research) superam os 7,12 milhões de utilizadores de Internet aberta (ITU) devido aos pacotes móveis pré-pagos com <em>zero-rating</em> para WhatsApp e Facebook.
+            </div>
+            <div class="channel-metric-box" style="border-left-color: var(--rose);">
+              <strong>2. Ascensão acelerada do TikTok nos adultos:</strong> Com 3,70 milhões de contas adultas (18+) alcançáveis por anúncios, o TikTok já aproxima o volume publicitário do Facebook (4,10 milhões) no segmento jovem urbano.
+            </div>
+            <div class="channel-metric-box" style="border-left-color: var(--accent);">
+              <strong>3. Segmentação corporativa clara:</strong> LinkedIn (880 mil membros), Instagram (729 mil contas) e X/Twitter (150 mil contas) operam como canais de nicho qualificado urbano, institucional e comercial.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Televisão & Radiodifusão -->
+    <section id="tab-broadcast" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Referência Auditada de Quota Televisiva (Share Médio %)</h2>
+              <p class="card-subtitle">Última série comparativa multi-canal publicada abertamente em Moçambique</p>
+            </div>
+            <span class="source-pill">Kantar-GeoPoll</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartTvShare"></canvas>
+          </div>
+          <div class="card-note">
+            <strong>Liderança urbana recente (Ipsos 2024):</strong> Levantamentos urbanos divulgados pela <strong>Ipsos Moçambique</strong> apontam a <strong>TV Miramar com 52,0% de share</strong> entre os televisores ligados nas zonas urbanas, seguida pela disputa direta entre <strong>STV</strong>, <strong>TV Sucesso</strong> e <strong>TVM</strong>.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Transparência sobre Medição de Canais de TV, Rádio e Imprensa</h2>
+              <p class="card-subtitle">Por que não existem percentagens públicas contínuas para todos os canais individuais?</p>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.83rem; color: var(--text-muted);">
+            <div class="segment-box">
+              <div class="lbl" style="color: var(--text);">1. Auditorias Comerciais Fechadas (TV e Rádio Urbana)</div>
+              <div class="desc">Em Moçambique, os diários contínuos de audiência por estação (<em>CS Research Media Compass</em>, <em>Ipsos</em> e <em>Intercampus/GfK</em>) são comercializados sob licença para agências e anunciantes. Por rigor, esta dashboard apresenta apenas os <em>shares</em> efetivamente publicados e não inventa números para canais sem divulgação aberta (como <em>TV Sucesso</em> ou <em>SFM</em>).</div>
+            </div>
+            <div class="segment-box">
+              <div class="lbl" style="color: var(--text);">2. Capilaridade Pública e Comunitária na Rádio</div>
+              <div class="desc">A <strong>Rádio Moçambique (RM)</strong> opera emissores em todas as províncias com transmissão em 19 línguas nacionais, complementada por um universo institucional de <strong>80 a 140 rádios comunitárias/locais</strong> (~50–60 federadas no <strong>FORCOM</strong>), sustentando os 53% de consumo regular de notícias medidos pelo Afrobarometer.</div>
+            </div>
+            <div class="segment-box">
+              <div class="lbl" style="color: var(--text);">3. Alto Valor de Atenção na Imprensa (78%)</div>
+              <div class="desc">Embora a imprensa atinja 6,0% de penetração semanal em volume (CS Research) e 15,0% em leitura regular de notícias (Afrobarometer), regista <strong>78,0% de atenção publicitária</strong> e forte peso institucional através do <em>Jornal Notícias</em>, <em>O País</em> (100% digital) e <em>Carta de Moçambique</em>.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Catálogo de Canais (19) -->
+    <section id="tab-catalogo" class="tab-panel">
+      <div class="filter-bar">
+        <input id="catSearch" type="search" class="input-control" placeholder="Pesquisar canal, grupo operador ou perfil (ex: Miramar, RM, SOICO, WhatsApp)..." />
+        <select id="catMacro" class="select-control" aria-label="Filtrar por meio"></select>
+        <select id="catTier" class="select-control" aria-label="Filtrar por escala de alcance"></select>
+        <span id="catCount" class="source-pill">19 canais</span>
+      </div>
+      <div id="catalogGrid" class="channel-grid"></div>
+    </section>
+
+    <!-- TAB 5: Base de Dados Auditada (45) -->
+    <section id="tab-dados" class="tab-panel">
+      <div class="filter-bar">
+        <input id="dsSearch" type="search" class="input-control" placeholder="Filtrar indicador, canal, fonte ou nota metodológica..." />
+        <select id="dsDimensao" class="select-control" aria-label="Filtrar dimensão de análise"></select>
+        <select id="dsFonte" class="select-control" aria-label="Filtrar fonte"></select>
+        <select id="dsMacro" class="select-control" aria-label="Filtrar categoria"></select>
+        <button id="btnDownloadFiltered" class="btn btn-primary">&#8681; Exportar Filtrado</button>
+        <span id="dsCount" class="source-pill">45 registos</span>
+      </div>
+
+      <div class="table-container">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Canal / Meio</th>
+                <th>Indicador & Dimensão</th>
+                <th>Valor</th>
+                <th>Fonte & Ano</th>
+                <th>População de Referência</th>
+                <th>Nota Metodológica</th>
+              </tr>
+            </thead>
+            <tbody id="datasetTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <strong>Best Channels Moz</strong> &middot; Dados limpos e verificados a partir de CS Research (<em>Mozambique Media Compass 2026</em>), INE (<em>IOF 2022</em>), Afrobarometer (<em>Round 9</em>), DataReportal / Kepios (<em>Digital 2026: Mozambique</em>), StatCounter Global Stats (2026), Ipsos Moçambique e Kantar-GeoPoll.
+    </div>
+  </footer>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
