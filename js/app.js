@@ -8,6 +8,7 @@
   let currentView = 'inicio';
   let chatHistory = [];
   let dashChannelCat = 'ALL';
+  let assistantMode = 'Auto';
 
   function parseCSV(text) {
     const clean = text.replace(/^\uFEFF/, '').trim();
@@ -855,27 +856,157 @@
       if (hash) switchView(hash, false);
     });
 
-    // AI Assistant
-    const aiFab = document.getElementById('aiFab');
-    const aiPanel = document.getElementById('aiPanel');
-    const aiCloseBtn = document.getElementById('aiCloseBtn');
+    // AI Assistant — Pill Bar (+, Input, Auto ⌄, Mic / Send)
     const aiForm = document.getElementById('aiForm');
     const aiInput = document.getElementById('aiInput');
+    const aiPlusBtn = document.getElementById('aiPlusBtn');
+    const aiPlusMenu = document.getElementById('aiPlusMenu');
+    const aiModeBtn = document.getElementById('aiModeBtn');
+    const aiModeMenu = document.getElementById('aiModeMenu');
+    const aiModeLabel = document.getElementById('aiModeLabel');
+    const aiActionBtn = document.getElementById('aiActionBtn');
+    const aiThreadCard = document.getElementById('aiThreadCard');
+    const aiCollapseBtn = document.getElementById('aiCollapseBtn');
+    const aiClearBtn = document.getElementById('aiClearBtn');
+    const aiNewChatItem = document.getElementById('aiNewChatItem');
 
-    aiFab?.addEventListener('click', () => {
-      aiPanel?.classList.toggle('open');
-      if (aiPanel?.classList.contains('open')) aiInput?.focus();
+    let recognition = null;
+    let isListening = false;
+
+    function syncActionIcon() {
+      const hasText = Boolean(aiInput?.value.trim());
+      const useEl = document.querySelector('#aiActionIcon use');
+      if (!aiActionBtn || !useEl) return;
+      if (hasText) {
+        aiActionBtn.classList.add('has-text');
+        aiActionBtn.classList.remove('listening');
+        aiActionBtn.title = 'Enviar questão';
+        useEl.setAttribute('href', '#i-send');
+      } else {
+        aiActionBtn.classList.remove('has-text');
+        aiActionBtn.title = 'Entrada por voz';
+        useEl.setAttribute('href', '#i-mic');
+      }
+    }
+
+    function closePopovers() {
+      aiPlusMenu?.classList.remove('open');
+      aiModeMenu?.classList.remove('open');
+    }
+
+    aiPlusBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      aiModeMenu?.classList.remove('open');
+      aiPlusMenu?.classList.toggle('open');
     });
 
-    aiCloseBtn?.addEventListener('click', () => {
-      aiPanel?.classList.remove('open');
+    aiModeBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      aiPlusMenu?.classList.remove('open');
+      aiModeMenu?.classList.toggle('open');
     });
 
-    document.querySelectorAll('.ai-chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const q = chip.getAttribute('data-ask');
+    document.querySelectorAll('[data-ai-mode]').forEach((item) => {
+      item.addEventListener('click', () => {
+        assistantMode = item.getAttribute('data-ai-mode') || 'Auto';
+        if (aiModeLabel) aiModeLabel.textContent = assistantMode;
+        document.querySelectorAll('[data-ai-mode]').forEach((el) => el.classList.remove('selected'));
+        item.classList.add('selected');
+        closePopovers();
+      });
+    });
+
+    document.querySelectorAll('[data-ask]').forEach((item) => {
+      item.addEventListener('click', () => {
+        const q = item.getAttribute('data-ask');
+        closePopovers();
         if (q) sendAssistantMessage(q);
       });
+    });
+
+    function clearConversation() {
+      chatHistory = [];
+      const box = document.getElementById('aiMessages');
+      if (box) box.innerHTML = '';
+      aiThreadCard?.classList.remove('open');
+      closePopovers();
+    }
+
+    aiClearBtn?.addEventListener('click', clearConversation);
+    aiNewChatItem?.addEventListener('click', () => {
+      clearConversation();
+      aiInput?.focus();
+    });
+
+    aiCollapseBtn?.addEventListener('click', () => {
+      aiThreadCard?.classList.remove('open');
+    });
+
+    aiInput?.addEventListener('input', syncActionIcon);
+    aiInput?.addEventListener('focus', () => {
+      if (document.getElementById('aiMessages')?.children.length > 0) {
+        aiThreadCard?.classList.add('open');
+      }
+    });
+
+    function toggleVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        aiThreadCard?.classList.add('open');
+        appendChatBubble('assistant', 'O reconhecimento de voz não é suportado neste navegador. Escreva a sua questão na barra abaixo.', 'Voz indisponível');
+        aiInput?.focus();
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = 'pt-PT';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        aiActionBtn?.classList.add('listening');
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+        if (transcript && aiInput) {
+          aiInput.value = transcript;
+          syncActionIcon();
+          sendAssistantMessage(transcript);
+          aiInput.value = '';
+          syncActionIcon();
+        }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        aiActionBtn?.classList.remove('listening');
+        syncActionIcon();
+      };
+
+      recognition.onerror = () => {
+        isListening = false;
+        aiActionBtn?.classList.remove('listening');
+      };
+
+      recognition.start();
+    }
+
+    aiActionBtn?.addEventListener('click', () => {
+      const text = aiInput?.value.trim();
+      if (text) {
+        aiInput.value = '';
+        syncActionIcon();
+        sendAssistantMessage(text);
+      } else {
+        toggleVoiceInput();
+      }
     });
 
     aiForm?.addEventListener('submit', (e) => {
@@ -883,7 +1014,15 @@
       const text = aiInput?.value.trim();
       if (!text) return;
       aiInput.value = '';
+      syncActionIcon();
+      closePopovers();
       sendAssistantMessage(text);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.ai-pill-wrap')) {
+        closePopovers();
+      }
     });
   }
 
@@ -962,10 +1101,11 @@
   }
 
   async function sendAssistantMessage(userText) {
-    const sendBtn = document.getElementById('aiSendBtn');
+    const actionBtn = document.getElementById('aiActionBtn');
+    document.getElementById('aiThreadCard')?.classList.add('open');
     appendChatBubble('user', userText);
     const loadingEl = appendChatBubble('assistant', '...');
-    if (sendBtn) sendBtn.disabled = true;
+    if (actionBtn) actionBtn.disabled = true;
 
     try {
       let data = null;
@@ -973,14 +1113,14 @@
         const resp = await fetch('./api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: userText, history: chatHistory })
+          body: JSON.stringify({ message: userText, mode: assistantMode, history: chatHistory })
         });
         if (resp.ok) data = await resp.json();
       }
       if (!data) data = offlineClientAssistant(userText);
 
       loadingEl?.remove();
-      appendChatBubble('assistant', data.reply, data.model || 'gpt-oss-20b', data.inScope === false);
+      appendChatBubble('assistant', data.reply, `${data.model || 'gpt-oss-20b'} · ${assistantMode}`, data.inScope === false);
 
       if (data.inScope !== false) {
         chatHistory.push({ role: 'user', content: userText });
@@ -992,7 +1132,7 @@
       const fallback = offlineClientAssistant(userText);
       appendChatBubble('assistant', fallback.reply, fallback.model, fallback.inScope === false);
     } finally {
-      if (sendBtn) sendBtn.disabled = false;
+      if (actionBtn) actionBtn.disabled = false;
     }
   }
 

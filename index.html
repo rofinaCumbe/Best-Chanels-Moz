@@ -32,7 +32,10 @@
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
     <symbol id="i-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
     <symbol id="i-bot" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/></symbol>
-    <symbol id="i-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></symbol>
   </svg>
 
   <!-- Sticky Brand Header -->
@@ -501,47 +504,74 @@
     </div>
   </footer>
 
-  <!-- Assistente IA (gpt-oss-20b · Restrito ao Sistema) -->
-  <button id="aiFab" class="ai-fab" aria-label="Abrir Assistente IA">
-    <svg class="icon"><use href="#i-bot"/></svg>
-    <span class="ai-fab-label">Assistente IA</span>
-  </button>
-
-  <aside id="aiPanel" class="ai-panel" aria-label="Assistente IA do Sistema">
-    <div class="ai-panel-header">
-      <div class="ai-header-info">
-        <div class="ai-avatar">
-          <svg class="icon"><use href="#i-bot"/></svg>
-        </div>
-        <div>
-          <h3 class="ai-title">Assistente MozMedia</h3>
-          <span class="ai-subtitle">gpt-oss-20b &middot; Apenas Sistema</span>
+  <!-- Assistente IA — Barra Cápsula Flutuante (gpt-oss-20b · Restrito ao Sistema) -->
+  <div class="ai-dock" role="region" aria-label="Assistente MozMedia·MZ">
+    <!-- Janela de Respostas (abre acima da barra quando há conversa) -->
+    <div id="aiThreadCard" class="ai-thread-card">
+      <div class="ai-thread-top">
+        <span>Assistente MozMedia&middot;MZ &middot; <code>gpt-oss-20b</code></span>
+        <div class="ai-thread-actions">
+          <button id="aiClearBtn" type="button" class="ai-mini-btn" title="Limpar conversa">Limpar</button>
+          <button id="aiCollapseBtn" type="button" class="ai-mini-btn" aria-label="Minimizar respostas">
+            <svg class="icon icon-sm"><use href="#i-close"/></svg>
+          </button>
         </div>
       </div>
-      <button id="aiCloseBtn" class="ai-close-btn" aria-label="Fechar">
-        <svg class="icon icon-sm"><use href="#i-close"/></svg>
-      </button>
+      <div id="aiMessages" class="ai-messages"></div>
     </div>
 
-    <div id="aiMessages" class="ai-messages">
-      <div class="ai-msg ai-msg-bot">
-        Pergunte sobre os <strong>19 canais</strong>, inscritos/visualizações ou métricas do sistema.
+    <!-- Barra Cápsula Principal -->
+    <div class="ai-pill-wrap">
+      <!-- Menu (+) Sugestões Rápidas -->
+      <div id="aiPlusMenu" class="ai-popover ai-popover-left">
+        <div class="ai-pop-label">Sugestões do Sistema</div>
+        <button type="button" class="ai-pop-item" data-ask="Quais os canais com mais inscritos e visualizações?">Canais com mais inscritos e views</button>
+        <button type="button" class="ai-pop-item" data-ask="Por que a Rádio Moçambique e o WhatsApp lideram?">Por que RM e WhatsApp lideram?</button>
+        <button type="button" class="ai-pop-item" data-ask="Dados da TV Miramar e TV Sucesso">Comparar TV Miramar vs TV Sucesso</button>
+        <button type="button" class="ai-pop-item" id="aiNewChatItem" style="border-top: 1px solid var(--border); margin-top: 2px; border-radius: 0 0 8px 8px;">Nova conversa</button>
       </div>
-    </div>
 
-    <div class="ai-suggestions">
-      <button class="ai-chip" data-ask="Quais os canais com mais inscritos e visualizações?">Mais inscritos/views</button>
-      <button class="ai-chip" data-ask="Por que a Rádio Moçambique e o WhatsApp lideram?">RM e WhatsApp</button>
-      <button class="ai-chip" data-ask="Dados da TV Miramar e TV Sucesso">Miramar vs Sucesso</button>
-    </div>
+      <!-- Menu Seletor de Modo (Auto ⌄) -->
+      <div id="aiModeMenu" class="ai-popover ai-popover-right">
+        <div class="ai-pop-label">Modo gpt-oss-20b</div>
+        <button type="button" class="ai-pop-item selected" data-ai-mode="Auto">
+          <span>Auto</span>
+          <span style="font-size: 0.7rem; color: var(--text-faint);">Equilibrado</span>
+        </button>
+        <button type="button" class="ai-pop-item" data-ai-mode="Rápido">
+          <span>Rápido</span>
+          <span style="font-size: 0.7rem; color: var(--text-faint);">Direto</span>
+        </button>
+        <button type="button" class="ai-pop-item" data-ai-mode="Detalhado">
+          <span>Detalhado</span>
+          <span style="font-size: 0.7rem; color: var(--text-faint);">Com fontes</span>
+        </button>
+      </div>
 
-    <form id="aiForm" class="ai-input-bar" autocomplete="off">
-      <input id="aiInput" type="text" class="ai-input" placeholder="Questão sobre os dados do sistema..." maxlength="500" required />
-      <button id="aiSendBtn" type="submit" class="ai-send-btn" aria-label="Enviar">
-        <svg class="icon icon-sm"><use href="#i-send"/></svg>
-      </button>
-    </form>
-  </aside>
+      <form id="aiForm" class="ai-pill-bar" autocomplete="off">
+        <button id="aiPlusBtn" type="button" class="ai-plus-btn" aria-label="Opções e sugestões" title="Sugestões e nova conversa">
+          <svg class="icon"><use href="#i-plus"/></svg>
+        </button>
+
+        <input
+          id="aiInput"
+          type="text"
+          class="ai-pill-input"
+          placeholder="Pergunte ao Assistente MozMedia·MZ"
+          maxlength="500"
+        />
+
+        <button id="aiModeBtn" type="button" class="ai-mode-trigger" aria-label="Modo de resposta">
+          <span id="aiModeLabel">Auto</span>
+          <svg class="icon ai-chevron"><use href="#i-chevron-down"/></svg>
+        </button>
+
+        <button id="aiActionBtn" type="button" class="ai-action-btn" aria-label="Falar ou enviar" title="Entrada por voz">
+          <svg id="aiActionIcon" class="icon"><use href="#i-mic"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
 
   <script src="./js/data.js"></script>
   <script src="./js/app.js"></script>

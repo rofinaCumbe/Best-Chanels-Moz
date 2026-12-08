@@ -228,7 +228,7 @@ function buildGroundedLocalAnswer(question, metricasDocs, canaisDocs) {
   );
 }
 
-async function askSystemAssistant({ message, history = [], metricasDocs = [], canaisDocs = [] }) {
+async function askSystemAssistant({ message, mode = 'Auto', history = [], metricasDocs = [], canaisDocs = [] }) {
   const userText = String(message || '').trim();
   if (!userText) {
     return {
@@ -265,12 +265,19 @@ async function askSystemAssistant({ message, history = [], metricasDocs = [], ca
         headers.Authorization = `Bearer ${llm.apiKey}`;
       }
 
+      const styleRule =
+        mode === 'Rápido'
+          ? '\nMODO ATUAL: RÁPIDO — Responde no máximo em 2 frases ou 3 tópicos ultra-curtos.'
+          : mode === 'Detalhado'
+          ? '\nMODO ATUAL: DETALHADO — Inclui valores exatos, população de referência e nota metodológica da fonte.'
+          : '';
+
       const payload = {
         model: llm.model,
         temperature: 0.1,
-        max_tokens: 700,
+        max_tokens: mode === 'Rápido' ? 280 : 700,
         messages: [
-          { role: 'system', content: systemPrompt },
+          { role: 'system', content: systemPrompt + styleRule },
           ...sanitizedHistory,
           { role: 'user', content: userText }
         ]

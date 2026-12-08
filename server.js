@@ -111,6 +111,7 @@ const server = http.createServer(async (req, res) => {
       const { metricasDocs, canaisDocs } = await getSystemDataContext();
       const result = await askSystemAssistant({
         message: body.message,
+        mode: body.mode,
         history: body.history,
         metricasDocs,
         canaisDocs
