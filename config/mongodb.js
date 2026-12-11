@@ -27,7 +27,10 @@ const mongoConfig = {
   appName: process.env.MONGODB_APP_NAME || 'Cluster0',
   collections: {
     metricas: process.env.MONGODB_COLLECTION_METRICAS || 'meios_comunicacao_metricas',
-    canais: process.env.MONGODB_COLLECTION_CANAIS || 'catalogo_canais'
+    canais: process.env.MONGODB_COLLECTION_CANAIS || 'catalogo_canais',
+    organizacoes: process.env.MONGODB_COLLECTION_ORGS || 'organizacoes_grupos',
+    estacoes: process.env.MONGODB_COLLECTION_ESTACOES || 'estacoes_canais',
+    operadoras: process.env.MONGODB_COLLECTION_OPERADORAS || 'operadoras_distribuicao'
   },
   port: Number(process.env.PORT) || 3000
 };
